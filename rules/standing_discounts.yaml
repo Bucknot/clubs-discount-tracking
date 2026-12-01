@@ -1,0 +1,232 @@
+standing_discounts:
+  # --- Bituach Yashir (Moadon Yashir) ---
+  - id: yashir_travel_insurance_15
+    club_id: bituach_yashir
+    merchant: "ביטוח ישיר"
+    title: "15% הנחה ברכישת ביטוח נסיעות לחו\"ל אונליין לחברי מועדון ישיר"
+    description: "הנחה קבועה לחברי מועדון ישיר ברכישת ביטוח נסיעות לחו\"ל באתר או באפליקציה"
+    category: insurance_travel
+    benefit_type: percent_discount
+    discount_percent: 15.0
+    channel: online
+    terms: "לחברי מועדון ישיר בלבד ברכישה אונליין"
+    source_url: https://www.555.co.il/
+
+  - id: yashir_star_roladin
+    club_id: bituach_yashir
+    merchant: "רולדין"
+    title: "הטבת כוכב חודשית במועדון ישיר - קפה ומאפה / שובר ברולדין"
+    description: "מימוש הטבת כוכב חודשית באפליקציית ביטוח ישיר (תלוי רובד כסף/זהב/פלטינום)"
+    category: dining
+    benefit_type: free_perk
+    channel: in_store
+    terms: "מימוש קוד חודשי דרך אפליקציית ביטוח ישיר בהתאם לרובד המועדון"
+    source_url: https://www.555.co.il/
+
+  - id: yashir_star_wolt
+    club_id: bituach_yashir
+    merchant: "וולט"
+    title: "הטבת כוכב חודשית במועדון ישיר - קוד הנחה בוולט"
+    description: "שובר משלוחי אוכל באפליקציית Wolt לחברי מועדון ישיר"
+    category: dining
+    benefit_type: fixed_amount_off
+    discount_amount_nis: 25.0
+    channel: online
+    terms: "מימוש קוד חודשי דרך אפליקציית ביטוח ישיר בהתאם לרובד המועדון"
+    source_url: https://www.555.co.il/
+
+  - id: yashir_star_mcdonalds
+    club_id: bituach_yashir
+    merchant: "מקדונלדס"
+    title: "הטבת כוכב חודשית במועדון ישיר - ארוחה / גלידה במקדונלד'ס"
+    description: "הטבה חודשית למימוש בסניפי מקדונלד'ס דרך אפליקציית ביטוח ישיר"
+    category: dining
+    benefit_type: free_perk
+    channel: in_store
+    terms: "מימוש קוד חודשי דרך אפליקציית ביטוח ישיר"
+    source_url: https://www.555.co.il/
+
+  - id: yashir_star_cinema_city
+    club_id: bituach_yashir
+    merchant: "סינמה סיטי"
+    title: "הטבת כוכב חודשית במועדון ישיר - כרטיס קולנוע בסינמה סיטי"
+    description: "כרטיס קולנוע מוזל/מתנה לחברי מועדון ישיר ברבדים המשתתפים"
+    category: cinema
+    benefit_type: fixed_price
+    club_price_nis: 19.0
+    original_price_nis: 46.0
+    discount_percent: 58.7
+    channel: both
+    terms: "מימוש קוד חודשי דרך אפליקציית ביטוח ישיר"
+    source_url: https://www.555.co.il/
+
+  # --- Mizrahi Tefahot (HaKartis / Katom) ---
+  - id: mizrahi_katom_standing_superpharm
+    club_id: mizrahi_tefahot
+    merchant: "סופר פארם"
+    title: "הנחה במעמד החיוב למחזיקי הכרטיס מזרחי טפחות בסופר פארם"
+    description: "הטבות קבועות ומתחלפות למחזיקי כרטיס אשראי של מזרחי טפחות (כתום)"
+    category: pharmacy
+    benefit_type: standing_billing_discount
+    discount_percent: 5.0
+    channel: both
+    terms: "בתשלום בכרטיס אשראי מזרחי טפחות (הכרטיס / כתום)"
+    source_url: https://www.mizrahi-tefahot.co.il/he/private/credit-cards/katom/
+
+  # --- Hever Standing Credit Card Discounts ---
+  - id: hvr_standing_bituach_yashir
+    club_id: hvr
+    merchant: "ביטוח ישיר"
+    title: "5% הנחה נוספת במעמד החיוב לעמיתי חבר בביטוח ישיר"
+    description: "הנחה אוטומטית במעמד החיוב בנוסף להנחת חבר בפוליסות רכב ודירה בביטוח ישיר"
+    category: insurance_travel
+    benefit_type: standing_billing_discount
+    discount_percent: 5.0
+    double_discount_allowed: true
+    channel: both
+    terms: "בתשלום בכרטיס אשראי חבר"
+    source_url: https://www.hvr.co.il/
+
+  # --- Mami Card (Isracard) ---
+  - id: mami_card_fx_discount
+    club_id: mami
+    merchant: "מועדון מאמי"
+    title: "הטבת מט\"ח וצבירת Mami Money בכרטיס אשראי Mami Card"
+    description: "צבירת מטבעות מועדון בכל עסקה למימוש ב-Mami Store + הנחה בעמלת מט\"ח"
+    category: finance
+    benefit_type: cashback
+    discount_percent: 1.5
+    channel: both
+    terms: "למחזיקי כרטיס אשראי Mami Card מבית ישראכרט"
+    source_url: https://www.hi-mami.com/
+
+  # --- Bank Discount — Mafteach Discount ---
+  - id: discount_mafteach_standing_dining
+    club_id: discount_mafteach
+    merchant: "קפה גרג"
+    title: "5% הנחה במעמד החיוב למחזיקי כרטיס מפתח דיסקונט בקפה גרג"
+    description: "הנחה אוטומטית במעמד החיוב בתשלום בכרטיס מפתח דיסקונט"
+    category: dining
+    benefit_type: standing_billing_discount
+    discount_percent: 5.0
+    channel: in_store
+    terms: "בתשלום בכרטיס אשראי מפתח דיסקונט"
+    source_url: https://www.discountbank.co.il/
+
+  - id: discount_mafteach_standing_superpharm
+    club_id: discount_mafteach
+    merchant: "סופר פארם"
+    title: "הנחות במעמד החיוב וצבירת חיסכון מפתח דיסקונט בסופר פארם"
+    description: "הנחות קבועות במעמד החיוב ועיגול לחיסכון למחזיקי מפתח דיסקונט"
+    category: pharmacy
+    benefit_type: standing_billing_discount
+    discount_percent: 5.0
+    channel: both
+    terms: "בתשלום בכרטיס אשראי מפתח דיסקונט"
+    source_url: https://www.discountbank.co.il/
+
+  # --- LifeStyle (Super-Pharm) ---
+  - id: lifestyle_superpharm_coupons
+    club_id: lifestyle
+    merchant: "סופר פארם"
+    title: "קופונים אישיים והנחות בלעדיות בסופר פארם למחזיקי LifeStyle"
+    description: "הנחות קבועות של 10%-20% וקופונים אישיים ברשת סופר פארם ובאתר"
+    category: pharmacy
+    benefit_type: percent_discount
+    discount_percent: 15.0
+    double_discount_allowed: true
+    channel: both
+    terms: "למחזיקי כרטיס אשראי LifeStyle"
+    source_url: https://www.super-pharm.co.il/lifestyle
+
+  # --- American Express Israel ---
+  - id: amex_chef_dining_points
+    club_id: amex
+    merchant: "טאיזו"
+    title: "הטבת מסעדות שף של אמריקן אקספרס - הנחה בתמורה לנקודות Membership Rewards"
+    description: "שובר הנחה במסעדות שף מובילות (כולל טאיזו) באמצעות נקודות אמריקן אקספרס"
+    category: dining
+    benefit_type: fixed_amount_off
+    discount_amount_nis: 100.0
+    min_spend_nis: 300.0
+    channel: in_store
+    terms: "למחזיקי כרטיס אמריקן אקספרס בתמורה לנקודות"
+    source_url: https://rewards.americanexpress.co.il/
+
+  - id: amex_cinema_1plus1
+    club_id: amex
+    merchant: "סינמה סיטי"
+    title: "כרטיס קולנוע 1+1 בסינמה סיטי למחזיקי אמריקן אקספרס"
+    description: "הטבת 1+1 לקולנוע למחזיקי אמריקן אקספרס"
+    category: cinema
+    benefit_type: bogo_1_plus_1
+    discount_percent: 50.0
+    requires_monthly_card_spend_nis: 1500.0
+    channel: both
+    terms: "מותנה בהוצאה חודשית של 1,500 ש\"ח בכרטיס"
+    source_url: https://rewards.americanexpress.co.il/
+
+  # --- EL AL FlyCard ---
+  - id: flycard_elal_points
+    club_id: flycard
+    merchant: "אל על"
+    title: "צבירת נקודות הנוסע המתמיד בכל קנייה + ימי שלישי 50% הנחה בנקודות FlyCard"
+    description: "צבירת נקודות אל על למימוש בטיסות ובחנות FlyStore"
+    category: travel
+    benefit_type: cashback
+    discount_percent: 2.0
+    channel: both
+    terms: "למחזיקי כרטיס אשראי FlyCard / FlyCard Premium"
+    source_url: https://www.elal.com/
+
+  # --- Shufersal Credit Card ---
+  - id: shufersal_card_sbox
+    club_id: shufersal_card
+    merchant: "שופרסל"
+    title: "מבצעי SBOX וקופונים אישיים בסניפי שופרסל וב-Be למחזיקי כרטיס שופרסל"
+    description: "מוצרים מוזלים על כל 100 ש\"ח קנייה + קופונים בלעדיים באפליקציית שופרסל"
+    category: supermarket
+    benefit_type: percent_discount
+    discount_percent: 8.0
+    channel: both
+    terms: "למחזיקי כרטיס אשראי שופרסל"
+    source_url: https://www.shufersal.co.il/
+
+  # --- Rami Levy SuperFly Card ---
+  - id: rami_levy_superfly_cashback
+    club_id: rami_levy_card
+    merchant: "רמי לוי"
+    title: "צבירת דולרים לטיסות ישראייר והטבות ברמי לוי בכרטיס SuperFly"
+    description: "צבירה אוטומטית על כל רכישה שוטפת למימוש באתר ישראייר + הנחה במגן ביטול"
+    category: supermarket
+    benefit_type: cashback
+    discount_percent: 2.0
+    channel: both
+    terms: "למחזיקי כרטיס אשראי רמי לוי SuperFly מבית ישראכרט"
+    source_url: https://www.rami-levy.co.il/
+
+  # --- One Zero FX ---
+  - id: one_zero_zero_fx
+    club_id: one_zero
+    merchant: "חו\"ל / מט\"ח"
+    title: "0% עמלת המרת מט\"ח בעסקאות חו\"ל ואונליין בינלאומי בבנק One Zero"
+    description: "חוסך כ-2.5%-3% עמלת מט\"ח לעומת כרטיסי אשראי רגילים באתרים בינלאומיים ובחו\"ל"
+    category: finance
+    benefit_type: percent_discount
+    discount_percent: 2.8
+    channel: both
+    terms: "במסלולי One Zero הכוללים פטור מעמלת מט\"ח"
+    source_url: https://www.onezerobank.com/
+
+  # --- PowerCard (Electra) ---
+  - id: powercard_electra_cashback
+    club_id: powercard
+    merchant: "מחסני חשמל"
+    title: "צבירת נקודות והטבות במחסני חשמל ושקם אלקטריק למחזיקי PowerCard"
+    description: "הנחות וצבירה ברשתות קבוצת אלקטרה מוצרי צריכה (מחסני חשמל, שקם אלקטריק)"
+    category: electronics
+    benefit_type: percent_discount
+    discount_percent: 5.0
+    channel: both
+    terms: "למחזיקי כרטיס אשראי PowerCard"
+    source_url: https://www.powercard.co.il/

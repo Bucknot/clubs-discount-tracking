@@ -1,0 +1,421 @@
+clubs:
+  # --- User Priority Clubs ---
+  - id: behatsdaa
+    name_en: Behatsdaa
+    name_he: "בהצדעה"
+    category: military
+    auth_mode: authenticated
+    website_url: https://www.behatsdaa.org.il/
+    notes: "IDF reservists & discharged soldiers benefits club. Member login required for subsidized vouchers."
+
+  - id: htzone
+    name_en: HTZone (HiTech Zone)
+    name_he: "הייטקזון"
+    category: consumer_club
+    auth_mode: hybrid
+    website_url: https://www.htzone.co.il/
+    notes: "High-tech employees consumer club. Public catalog browsable; member login unlocks Zone card & deep discounts."
+
+  - id: bituach_yashir
+    name_en: Bituach Yashir (Moadon Yashir)
+    name_he: "מועדון ישיר - ביטוח ישיר"
+    category: consumer_club
+    auth_mode: authenticated
+    website_url: https://www.555.co.il/
+    notes: "Direct Insurance customer club (Bronze/Silver/Gold/Platinum/TOP Platinum). Monthly star perks & insurance discounts."
+
+  - id: mizrahi_tefahot
+    name_en: Mizrahi Tefahot (HaKartis / Katom)
+    name_he: "מזרחי טפחות - הכרטיס / כתום"
+    category: credit_card
+    auth_mode: public
+    website_url: https://www.mizrahi-tefahot.co.il/hacartis/all/
+    notes: "Bank Mizrahi Tefahot credit card club (HaKartis / Katom). Includes 15% Executive Gift Card & standing billing discounts."
+
+  - id: mami
+    name_en: Mami Club (Hi Mami)
+    name_he: "מועדון מאמי"
+    category: consumer_club
+    auth_mode: hybrid
+    website_url: https://www.hi-mami.com/
+    notes: "Social consumer club (Mami free + Mami Plus + Mami Card Isracard). Public brand catalog via sitemap + Plus member perks."
+
+  # --- Major Israeli Credit Card Portals ---
+  - id: max
+    name_en: Max (Pinukim & Hatavot)
+    name_he: "מקס הטבות ופינוקים"
+    category: credit_card
+    auth_mode: public
+    website_url: https://max-hatavot.co.il/
+    monthly_spend_requirement_nis: 2000
+    notes: "Max credit card benefits & 1+1 Pinukim (monthly spend thresholds apply for Pinukim)."
+
+  - id: isracard
+    name_en: Isracard Benefits
+    name_he: "ישראכרט הטבות"
+    category: credit_card
+    auth_mode: public
+    website_url: https://benefits.isracard.co.il/
+    monthly_spend_requirement_nis: 1500
+    notes: "Isracard public benefits, 1+1 cinema, dining, attractions, and TopCash."
+
+  - id: cal
+    name_en: Cal (Experience Store)
+    name_he: "כאל - חנות החוויות"
+    category: credit_card
+    auth_mode: public
+    website_url: https://www.cal-store.co.il/
+    monthly_spend_requirement_nis: 1500
+    notes: "Visa Cal Experience Store vouchers, 1+1 cinema, and dining perks."
+
+  - id: diners
+    name_en: Diners Club Israel
+    name_he: "דיינרס - חנות החוויות"
+    category: credit_card
+    auth_mode: public
+    website_url: https://www.diners-store.co.il/
+    monthly_spend_requirement_nis: 1500
+    notes: "Diners Club Israel Experience Store & airport lounge/travel perks."
+
+  # --- Major Consumer, Military & Union Clubs ---
+  - id: hvr
+    name_en: Hever
+    name_he: "חבר"
+    category: military
+    auth_mode: hybrid
+    website_url: https://www.hvr.co.il/
+    notes: "IDF career/retirees club. Teamim (30%) & Giftcard (20-30%) merchant lists are public JSON; leisure vouchers require login."
+
+  - id: hot
+    name_en: HOT Consumer Club
+    name_he: "מועדון הוט צרכנות"
+    category: consumer_club
+    auth_mode: public
+    website_url: https://www.hot.co.il/
+    notes: "Engineers, academics & technicians consumer club. Public catalog + API."
+
+  - id: paisplus
+    name_en: PaisPlus (Mifal HaPayis)
+    name_he: "פיס פלוס"
+    category: consumer_club
+    auth_mode: public
+    website_url: https://paisplus.co.il/
+    notes: "National Lottery subscribers benefits catalog (public sitemap + SSR)."
+
+  - id: yoter
+    name_en: Yoter (IDF Mandatory Service)
+    name_he: "מועדון יותר"
+    category: military
+    auth_mode: public
+    website_url: https://yoter.co.il/
+    notes: "IDF mandatory service soldiers club. Public WordPress REST API."
+
+  - id: tovplus
+    name_en: Tov+ (Civil Servants)
+    name_he: "מועדון טוב+"
+    category: union
+    auth_mode: public
+    website_url: https://www.tovplus.org.il/
+    notes: "Israeli civil service employees consumer club."
+
+  - id: beyahad
+    name_en: Beyahad Bishvilcha (Histadrut)
+    name_he: "ביחד בשבילך"
+    category: union
+    auth_mode: authenticated
+    website_url: https://www.hist.org.il/
+    notes: "Histadrut workers union benefits club."
+
+  - id: ashmoret
+    name_en: Ashmoret (Teachers Union)
+    name_he: "אשמורת"
+    category: union
+    auth_mode: authenticated
+    website_url: https://www.ashmoret-itu.co.il/
+    notes: "Teachers Union consumer club."
+
+  - id: kranot
+    name_en: Kranot HaShoter
+    name_he: "קרנות השוטרים"
+    category: military
+    auth_mode: authenticated
+    website_url: https://www.kranot.org.il/
+    notes: "Israel Police & IPS consumer club."
+
+  - id: extramembers
+    name_en: Extra Members
+    name_he: "אקסטרה ממברס"
+    category: union
+    auth_mode: authenticated
+    website_url: https://www.extramembers.co.il/
+    notes: "Israel Bar Association & accountants consumer club."
+
+  # --- Gift Card & Loyalty Networks ---
+  - id: buyme
+    name_en: BuyMe
+    name_he: "ביימי"
+    category: giftcard_network
+    auth_mode: public
+    website_url: https://buyme.co.il/
+    notes: "Multi-brand digital gift card network."
+
+  - id: dreamcard
+    name_en: DreamCard (Fox Group)
+    name_he: "דרים כארד"
+    category: giftcard_network
+    auth_mode: curated_rules
+    website_url: https://www.dreamcard.co.il/
+    notes: "Fox Group loyalty & VIP credit card (10% cashback + 30% birthday month)."
+
+  - id: powercard
+    name_en: PowerCard
+    name_he: "פאואר קארד"
+    category: credit_card
+    auth_mode: public
+    website_url: https://www.powercard.co.il/
+    notes: "Cal co-branded credit card across Electra/retail chains."
+
+  # --- All Major Israeli Banks ---
+  - id: poalim_wonder
+    name_en: Bank Hapoalim — Poalim Wonder
+    name_he: "בנק הפועלים - פועלים וונדר"
+    category: bank
+    auth_mode: hybrid
+    website_url: https://www.bankhapoalim.co.il/he/poalim-wonder
+    notes: "Bank Hapoalim loyalty points app/club: 1+1 cinema, vouchers, shopping, dining, hotels & flights."
+
+  - id: leumi_goodys
+    name_en: Bank Leumi — Leumi Bonus (Goodys)
+    name_he: "בנק לאומי - לאומי בונוס (גודיז)"
+    category: bank
+    auth_mode: public
+    website_url: https://bonus.leumi.co.il/
+    notes: "Bank Leumi digital perks app: Goodys points for 1+1 cinema, restaurants, fashion & gift cards."
+
+  - id: discount_mafteach
+    name_en: Bank Discount — Mafteach Discount
+    name_he: "בנק דיסקונט - מפתח דיסקונט"
+    category: bank
+    auth_mode: curated_rules
+    website_url: https://www.discountbank.co.il/
+    notes: "Automatic credit-card billing discounts across hundreds of Israeli businesses + weekend parking perks."
+
+  - id: fibi_beyond
+    name_en: First International Bank (FIBI) — Beyond
+    name_he: "הבנק הבינלאומי - Beyond"
+    category: bank
+    auth_mode: authenticated
+    website_url: https://www.fibi.co.il/
+    notes: "FIBI Beyond card: travel perks, points, and reloadable Swish digital gift card (~15% off)."
+
+  - id: bank_yahav
+    name_en: Bank Yahav Benefits
+    name_he: "בנק יהב הטבות"
+    category: bank
+    auth_mode: curated_rules
+    website_url: https://www.bank-yahav.co.il/
+    notes: "Civil servants & salaried employees bank benefits (fee waivers, credit terms & card partner offers)."
+
+  - id: mercantile
+    name_en: Mercantile Bank Benefits
+    name_he: "בנק מרכנתיל הטבות"
+    category: bank
+    auth_mode: curated_rules
+    website_url: https://www.mercantile.co.il/
+    notes: "Mercantile Discount Bank credit card perks & FlyCard partnership."
+
+  - id: one_zero
+    name_en: One Zero Digital Bank
+    name_he: "בנק וואן זירו (One Zero)"
+    category: bank
+    auth_mode: curated_rules
+    website_url: https://www.onezerobank.com/
+    notes: "0% FX conversion fee abroad on qualifying plans + card benefits."
+
+  # --- Additional Credit Cards & Co-Branded Retail Cards ---
+  - id: amex
+    name_en: American Express Israel
+    name_he: "אמריקן אקספרס ישראל"
+    category: credit_card
+    auth_mode: authenticated
+    website_url: https://rewards.americanexpress.co.il/
+    monthly_spend_requirement_nis: 1500
+    notes: "Membership Rewards points, chef restaurants, hotels, 1+1 cinema & BuyMe redemptions."
+
+  - id: flycard
+    name_en: EL AL FlyCard / FlyCard Premium
+    name_he: "פליי קארד (אל על)"
+    category: credit_card
+    auth_mode: curated_rules
+    website_url: https://www.elal.com/
+    notes: "EL AL Frequent Flyer points on all spend, FlyStore vouchers/electronics, Tuesday 50% point sales."
+
+  - id: shufersal_card
+    name_en: Shufersal Credit Card & Tav HaZahav
+    name_he: "כרטיס אשראי שופרסל ותו הזהב"
+    category: credit_card
+    auth_mode: curated_rules
+    website_url: https://www.shufersal.co.il/
+    notes: "Cal co-branded Shufersal card (SBOX deals, Be Pharm, Shufersal coupons) + Tav HaZahav multi-brand voucher."
+
+  - id: lifestyle
+    name_en: LifeStyle (Super-Pharm)
+    name_he: "מועדון לייף סטייל (סופר פארם)"
+    category: credit_card
+    auth_mode: curated_rules
+    website_url: https://www.super-pharm.co.il/lifestyle
+    notes: "Super-Pharm personal coupons + standing billing discounts across partner chains + travel insurance perk."
+
+  - id: club365
+    name_en: Club365 / Cal 365 VIP (HaMashbir)
+    name_he: "מועדון 365 (המשביר)"
+    category: credit_card
+    auth_mode: curated_rules
+    website_url: https://www.365mashbir.co.il/
+    notes: "Up to 15% cashback points at HaMashbir, Home Center, Toys R Us + 365 leisure deals."
+
+  - id: rami_levy_card
+    name_en: Rami Levy / SuperFly Credit Card
+    name_he: "כרטיס אשראי רמי לוי (SuperFly)"
+    category: credit_card
+    auth_mode: curated_rules
+    website_url: https://www.rami-levy.co.il/
+    notes: "Isracard co-branded card earning Israir flight dollars on all spend + Rami Levy store perks."
+
+  - id: yellow_paz
+    name_en: Yellow / Paz Goodi
+    name_he: "יילו / פז (Yellow)"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.paz.co.il/
+    notes: "Fuel & convenience store cashback (Paz/Yellow/Super-Yuda) redeemable in-app."
+
+  - id: pango
+    name_en: Pango+
+    name_he: "פנגו+"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.pango.co.il/
+    notes: "Parking, car wash, fuel, and automotive partner discounts."
+
+  # --- Municipal, Union, Sector, Student & Senior Clubs ---
+  - id: yours
+    name_en: Shelach / Yours (Municipal Employees)
+    name_he: "שלך - מועדון עובדי הרשויות המקומיות"
+    category: union
+    auth_mode: public
+    website_url: https://www.yours.co.il/
+    notes: "Israeli local government & municipal employees club (public SSR catalog via /category/ & /product/)."
+
+  - id: yachad
+    name_en: Moadon Yachad (Doctors & Institutional)
+    name_he: "מועדון יחד (רופאים ועמיתים)"
+    category: union
+    auth_mode: authenticated
+    website_url: https://www.ima.org.il/
+    notes: "Consumer club for Israeli Medical Association doctors, pharmacists, IEC, El Al, Teva & Leumi staff."
+
+  - id: tmura
+    name_en: Tmura (Secondary School Teachers)
+    name_he: "מועדון תמורה (ארגון המורים)"
+    category: union
+    auth_mode: authenticated
+    website_url: https://www.tmura.co.il/
+    notes: "Secondary School Teachers Organization (Irgun HaMorim) benefits club."
+
+  - id: istudent
+    name_en: iStudent
+    name_he: "איי-סטודנט (iStudent)"
+    category: student
+    auth_mode: authenticated
+    website_url: https://www.istudent.co.il/
+    notes: "Israel's largest student discounts club (fashion, food, shows, electronics, finance)."
+
+  - id: uniq
+    name_en: Uniq Student Club
+    name_he: "מועדון יוניק (Uniq)"
+    category: student
+    auth_mode: curated_rules
+    website_url: https://www.uniq.co.il/
+    notes: "Israeli student union benefits & credit card club."
+
+  - id: motke
+    name_en: Motke 60+ (Seniors Club)
+    name_he: "מוטק'ה 60+"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.motke.co.il/
+    notes: "Israel's leading 60+ seniors leisure, culture, and consumer discounts club."
+
+  # --- Mall, Insurance, Coupon & Employer Meal Ecosystems ---
+  - id: myofer
+    name_en: My Ofer (Ofer Malls Club)
+    name_he: "מיי עופר - מועדון קניוני עופר"
+    category: consumer_club
+    auth_mode: public
+    website_url: https://myofer.co.il/
+    notes: "Ofer Malls official club: public sitemap of 3,000+ in-mall dining, fashion & pharmacy deals."
+
+  - id: azrieli
+    name_en: Azrieli Malls Club
+    name_he: "מועדון קניוני עזריאלי"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.azrieli.com/
+    notes: "Azrieli malls app coupons, store discounts, and Azrieli Gift Card."
+
+  - id: harel_time
+    name_en: Zman Harel (Harel Insurance Club)
+    name_he: "זמן הראל (הראל ביטוח ופנסיה)"
+    category: consumer_club
+    auth_mode: public
+    website_url: https://hareltime.co.il/
+    notes: "Harel pension & insurance club offering subsidized culture, cinema, vouchers & leisure."
+
+  - id: phoenix_smart
+    name_en: Phoenix Smart
+    name_he: "הפניקס סמארט"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.fnx.co.il/
+    notes: "Phoenix Insurance digital perks & BuyMe voucher rewards on policies."
+
+  - id: migdal_seniority
+    name_en: Migdal Seniority
+    name_he: "מגדל סניוריטי"
+    category: consumer_club
+    auth_mode: curated_rules
+    website_url: https://www.migdal.co.il/
+    notes: "Migdal Insurance 62+ club with leisure, wellness & shopping benefits."
+
+  - id: menora_plus
+    name_en: Menora Plus / iGift
+    name_he: "מנורה פלוס (מנורה מבטחים)"
+    category: consumer_club
+    auth_mode: authenticated
+    website_url: https://www.menoramivt.co.il/
+    notes: "Menora Mivtachim policyholder benefits & gift portal."
+
+  - id: baligam
+    name_en: Baligam (Israeli Coupon Center)
+    name_he: "המרכז הישראלי לקופונים (באליגם)"
+    category: coupon_aggregator
+    auth_mode: public
+    website_url: https://www.baligam.co.il/
+    notes: "Public Israeli retail promo codes & seasonal store sales (Terminal X, Super-Pharm, Mashbir, electronics)."
+
+  - id: cibus_pluxee
+    name_en: Cibus / Pluxee
+    name_he: "סיבוס (Cibus / Pluxee)"
+    category: meal_card
+    auth_mode: curated_rules
+    website_url: https://www.mysodexo.co.il/
+    notes: "Employer meal & supermarket digital card accepted at thousands of restaurants, Wolt & Shufersal."
+
+  - id: tenbis_club
+    name_en: 10bis
+    name_he: "תן ביס (10bis)"
+    category: meal_card
+    auth_mode: curated_rules
+    website_url: https://www.10bis.co.il/
+    notes: "Employer dining card accepted across thousands of Israeli restaurants & delivery chains."

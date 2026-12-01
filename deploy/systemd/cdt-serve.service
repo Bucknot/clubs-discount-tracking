@@ -1,0 +1,18 @@
+[Unit]
+Description=clubs-discount-tracking On-Demand REST API & MCP Server
+Requires=cdt-serve.socket
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/clubs-discount-tracking
+Environment=CDT_ONNX_THREADS=2
+Environment=CDT_EMBEDDER_IDLE_UNLOAD_SECONDS=120
+EnvironmentFile=-%h/.config/clubs-discount-tracking/env
+ExecStart=%h/clubs-discount-tracking/.venv/bin/cdt-serve --transport http --systemd-socket --idle-exit-seconds 300
+MemoryMax=1536M
+CPUQuota=150%
+Restart=no
+
+[Install]
+WantedBy=default.target

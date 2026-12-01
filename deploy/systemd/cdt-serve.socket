@@ -1,0 +1,9 @@
+[Unit]
+Description=clubs-discount-tracking HTTP REST & Streamable HTTP MCP Socket (0 MB idle RAM)
+
+[Socket]
+ListenStream=127.0.0.1:8765
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "clubs-discount-tracking-stdio": {
+      "command": "/home/ubuntu/clubs-discount-tracking/.venv/bin/cdt-serve",
+      "args": ["--transport", "stdio"],
+      "env": {
+        "CDT_ONNX_THREADS": "2",
+        "CDT_EMBEDDER_IDLE_UNLOAD_SECONDS": "120"
+      }
+    },
+    "clubs-discount-tracking-http": {
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CDT_API_TOKEN}"
+      }
+    }
+  }
+}

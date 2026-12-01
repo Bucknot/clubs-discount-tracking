@@ -1,0 +1,591 @@
+groups:
+  - id: fox_group
+    name_en: Fox Group (DreamCard)
+    name_he: "קבוצת פוקס"
+  - id: castro_group
+    name_en: Castro-Hoodies Group
+    name_he: "קבוצת קסטרו הודיס"
+  - id: golf_group
+    name_en: Golf Group
+    name_he: "קבוצת גולף"
+  - id: electra_group
+    name_en: Electra Consumer Products
+    name_he: "אלקטרה מוצרי צריכה"
+
+merchants:
+  # --- Fashion & Retail ---
+  - id: fox
+    name_he: "פוקס"
+    name_en: "Fox"
+    domain: "fox.co.il"
+    group_id: fox_group
+    category: fashion
+    is_online: true
+    aliases: ["fox", "פוקס אופנה", "fox fashion"]
+
+  - id: fox_home
+    name_he: "פוקס הום"
+    name_en: "Fox Home"
+    domain: "foxhome.co.il"
+    group_id: fox_group
+    category: home
+    is_online: true
+    aliases: ["fox home", "פוקס-הום"]
+
+  - id: terminal_x
+    name_he: "טרמינל איקס"
+    name_en: "Terminal X"
+    domain: "terminalx.com"
+    group_id: fox_group
+    category: fashion
+    is_online: true
+    aliases: ["terminal x", "terminalx", "טרמינל X", "טרמינל אקס"]
+
+  - id: american_eagle
+    name_he: "אמריקן איגל"
+    name_en: "American Eagle"
+    domain: "ae.com"
+    group_id: fox_group
+    category: fashion
+    is_online: true
+    aliases: ["american eagle", "ae", "אמריקן איגל ישראל"]
+
+  - id: mango
+    name_he: "מנגו"
+    name_en: "Mango"
+    group_id: fox_group
+    category: fashion
+    is_online: true
+    aliases: ["mango"]
+
+  - id: laline
+    name_he: "ללין"
+    name_en: "Laline"
+    domain: "laline.co.il"
+    group_id: fox_group
+    category: beauty
+    is_online: true
+    aliases: ["laline"]
+
+  - id: shilav
+    name_he: "שילב"
+    name_en: "Shilav"
+    domain: "shilav.co.il"
+    group_id: fox_group
+    category: baby_kids
+    is_online: true
+    aliases: ["shilav"]
+
+  - id: foot_locker
+    name_he: "פוט לוקר"
+    name_en: "Foot Locker"
+    domain: "footlocker.co.il"
+    group_id: fox_group
+    category: fashion
+    is_online: true
+    aliases: ["foot locker", "footlocker"]
+
+  - id: castro
+    name_he: "קסטרו"
+    name_en: "Castro"
+    domain: "castro.com"
+    group_id: castro_group
+    category: fashion
+    is_online: true
+    aliases: ["castro", "castro home", "קסטרו הום"]
+
+  - id: hoodies
+    name_he: "הודיס"
+    name_en: "Hoodies"
+    domain: "hoodies.co.il"
+    group_id: castro_group
+    category: fashion
+    is_online: true
+    aliases: ["hoodies"]
+
+  - id: urbanica
+    name_he: "אורבניקה"
+    name_en: "Urbanica"
+    domain: "urbanica-wh.com"
+    group_id: castro_group
+    category: fashion
+    is_online: true
+    aliases: ["urbanica"]
+
+  - id: golf
+    name_he: "גולף"
+    name_en: "Golf"
+    domain: "golfco.co.il"
+    group_id: golf_group
+    category: fashion
+    is_online: true
+    aliases: ["golf", "גולף אנד קו", "golf & co", "golf and co"]
+
+  - id: renuar
+    name_he: "רנואר"
+    name_en: "Renuar"
+    domain: "renuar.co.il"
+    category: fashion
+    is_online: true
+    aliases: ["renuar"]
+
+  - id: delta
+    name_he: "דלתא"
+    name_en: "Delta"
+    domain: "delta.co.il"
+    category: fashion
+    is_online: true
+    aliases: ["delta"]
+
+  - id: factory54
+    name_he: "פקטורי 54"
+    name_en: "Factory 54"
+    domain: "factory54.co.il"
+    category: fashion
+    is_online: true
+    aliases: ["factory 54", "factory54"]
+
+  - id: mega_sport
+    name_he: "מגה ספורט"
+    name_en: "Mega Sport"
+    domain: "megasport.co.il"
+    category: sport
+    is_online: true
+    aliases: ["mega sport", "megasport"]
+
+  - id: decathlon
+    name_he: "דקטלון"
+    name_en: "Decathlon"
+    domain: "decathlon.co.il"
+    category: sport
+    is_online: true
+    aliases: ["decathlon"]
+
+  - id: zara
+    name_he: "זארה"
+    name_en: "Zara"
+    domain: "zara.com"
+    category: fashion
+    is_online: true
+    aliases: ["zara"]
+
+  - id: hm
+    name_he: "H&M"
+    name_en: "H&M"
+    category: fashion
+    aliases: ["h&m", "hm", "אייץ אנד אם"]
+
+  - id: adidas
+    name_he: "אדידס"
+    name_en: "Adidas"
+    domain: "adidas.co.il"
+    category: sport
+    is_online: true
+    aliases: ["adidas"]
+
+  - id: nike
+    name_he: "נייקי"
+    name_en: "Nike"
+    domain: "nike.com"
+    category: sport
+    is_online: true
+    aliases: ["nike"]
+
+  # --- Supermarkets & Pharmacy ---
+  - id: super_pharm
+    name_he: "סופר פארם"
+    name_en: "Super-Pharm"
+    domain: "super-pharm.co.il"
+    category: pharmacy
+    is_online: true
+    aliases: ["super pharm", "super-pharm", "superpharm", "סופר-פארם", "סופרפארם"]
+
+  - id: shufersal
+    name_he: "שופרסל"
+    name_en: "Shufersal"
+    domain: "shufersal.co.il"
+    category: supermarket
+    is_online: true
+    aliases: ["shufersal", "שופרסל דיל", "שופרסל אונליין", "שופרסל שלי"]
+
+  - id: rami_levy
+    name_he: "רמי לוי"
+    name_en: "Rami Levy"
+    domain: "rami-levy.co.il"
+    category: supermarket
+    is_online: true
+    aliases: ["rami levy", "רמי לוי שיווק השקמה"]
+
+  - id: carrefour
+    name_he: "קרפור"
+    name_en: "Carrefour"
+    domain: "carrefour.co.il"
+    category: supermarket
+    is_online: true
+    aliases: ["carrefour"]
+
+  - id: victory
+    name_he: "ויקטורי"
+    name_en: "Victory"
+    domain: "victoryonline.co.il"
+    category: supermarket
+    is_online: true
+    aliases: ["victory"]
+
+  - id: be_pharm
+    name_he: "Be פארם"
+    name_en: "Be Pharm"
+    domain: "bestore.co.il"
+    category: pharmacy
+    is_online: true
+    aliases: ["be", "be pharm", "בי פארם"]
+
+  # --- Dining, Cafes & Delivery ---
+  - id: wolt
+    name_he: "וולט"
+    name_en: "Wolt"
+    domain: "wolt.com"
+    category: dining
+    is_online: true
+    aliases: ["wolt", "וולט ישראל"]
+
+  - id: tenbis
+    name_he: "תן ביס"
+    name_en: "10bis"
+    domain: "10bis.co.il"
+    category: dining
+    is_online: true
+    aliases: ["10bis", "tenbis", "תן-ביס"]
+
+  - id: aroma
+    name_he: "ארומה"
+    name_en: "Aroma Espresso Bar"
+    domain: "aroma.co.il"
+    category: dining
+    aliases: ["aroma", "ארומה אספרסו בר", "ארומה תל אביב", "ארומה ישראל"]
+
+  - id: roladin
+    name_he: "רולדין"
+    name_en: "Roladin"
+    domain: "roladin.co.il"
+    category: dining
+    is_online: true
+    aliases: ["roladin"]
+
+  - id: mcdonalds
+    name_he: "מקדונלדס"
+    name_en: "McDonald's"
+    domain: "mcdonalds.co.il"
+    category: dining
+    is_online: true
+    aliases: ["mcdonalds", "mcdonald's", "מקדונלד'ס", "מקדונלדס ישראל"]
+
+  - id: greg
+    name_he: "קפה גרג"
+    name_en: "Cafe Greg"
+    domain: "gregcafe.co.il"
+    category: dining
+    aliases: ["greg", "cafe greg", "גרג"]
+
+  - id: landwer
+    name_he: "קפה לנדוור"
+    name_en: "Cafe Landwer"
+    domain: "landwercafe.co.il"
+    category: dining
+    aliases: ["landwer", "לנדוור"]
+
+  - id: bbb
+    name_he: "BBB"
+    name_en: "BBB Burger Bar"
+    domain: "burgus.co.il"
+    category: dining
+    aliases: ["bbb", "בורגוס", "בי בי בי", "bbb בורגר"]
+
+  - id: moses
+    name_he: "מוזס"
+    name_en: "Moses"
+    domain: "mosesrest.co.il"
+    category: dining
+    aliases: ["moses", "מוזס שופ"]
+
+  - id: japanika
+    name_he: "ג'פניקה"
+    name_en: "Japanika"
+    domain: "japanika.net"
+    category: dining
+    is_online: true
+    aliases: ["japanika", "גפניקה"]
+
+  - id: dominos
+    name_he: "דומינוס פיצה"
+    name_en: "Domino's Pizza"
+    domain: "dominos.co.il"
+    category: dining
+    is_online: true
+    aliases: ["dominos", "domino's", "דומינוס", "דומינו'ס"]
+
+  - id: pizza_hut
+    name_he: "פיצה האט"
+    name_en: "Pizza Hut"
+    domain: "pizzahut.co.il"
+    category: dining
+    is_online: true
+    aliases: ["pizza hut", "pizzahut"]
+
+  - id: papa_johns
+    name_he: "פאפא ג'ונס"
+    name_en: "Papa John's"
+    domain: "papajohns.co.il"
+    category: dining
+    is_online: true
+    aliases: ["papa johns", "papa john's", "פאפא גונס", "פאפא ג'ונס פיצה"]
+
+  - id: cafe_cafe
+    name_he: "קפה קפה"
+    name_en: "Cafe Cafe"
+    domain: "cafecafe.co.il"
+    category: dining
+    aliases: ["cafe cafe", "cafecafe"]
+
+  - id: taizu
+    name_he: "טאיזו"
+    name_en: "Taizu"
+    domain: "taizu.co.il"
+    category: dining
+    aliases: ["taizu", "מסעדת טאיזו"]
+
+  - id: motsesim
+    name_he: "מוצצים"
+    name_en: "Motsesim"
+    domain: "motsesim.co.il"
+    category: baby_kids
+    is_online: true
+    aliases: ["motsesim", "motzetzim", "רשת מוצצים"]
+
+  - id: golda
+    name_he: "גולדה"
+    name_en: "Golda"
+    domain: "goldagroup.co.il"
+    category: dining
+    aliases: ["golda", "גלידריית גולדה"]
+
+  - id: benedict
+    name_he: "בנדיקט"
+    name_en: "Benedict"
+    domain: "benedict.co.il"
+    category: dining
+    aliases: ["benedict"]
+
+  # --- Cinema & Entertainment ---
+  - id: cinema_city
+    name_he: "סינמה סיטי"
+    name_en: "Cinema City"
+    domain: "cinema-city.co.il"
+    category: cinema
+    is_online: true
+    aliases: ["cinema city", "cinemacity", "סינמה-סיטי"]
+
+  - id: planet
+    name_he: "פלאנט"
+    name_en: "Planet (Yes Planet)"
+    domain: "planetcinema.co.il"
+    category: cinema
+    is_online: true
+    aliases: ["planet", "yes planet", "יס פלאנט", "רב חן", "rav hen"]
+
+  - id: hot_cinema
+    name_he: "הוט סינמה"
+    name_en: "HOT Cinema"
+    domain: "hotcinema.co.il"
+    category: cinema
+    is_online: true
+    aliases: ["hot cinema", "hotcinema"]
+
+  - id: movieland
+    name_he: "מובילנד"
+    name_en: "Movieland"
+    domain: "movieland.co.il"
+    category: cinema
+    is_online: true
+    aliases: ["movieland"]
+
+  # --- Electronics, Home & Books ---
+  - id: ksp
+    name_he: "KSP"
+    name_en: "KSP"
+    domain: "ksp.co.il"
+    category: electronics
+    is_online: true
+    aliases: ["ksp", "קיי אס פי"]
+
+  - id: ivory
+    name_he: "אייבורי"
+    name_en: "Ivory"
+    domain: "ivory.co.il"
+    category: electronics
+    is_online: true
+    aliases: ["ivory"]
+
+  - id: bug
+    name_he: "באג"
+    name_en: "Bug"
+    domain: "bug.co.il"
+    category: electronics
+    is_online: true
+    aliases: ["bug"]
+
+  - id: mahsanei_hashmal
+    name_he: "מחסני חשמל"
+    name_en: "Mahsanei Hashmal"
+    domain: "payngo.co.il"
+    group_id: electra_group
+    category: electronics
+    is_online: true
+    aliases: ["payngo", "mahsanei hashmal"]
+
+  - id: shekem_electric
+    name_he: "שקם אלקטריק"
+    name_en: "Shekem Electric"
+    domain: "shekem-electric.co.il"
+    group_id: electra_group
+    category: electronics
+    is_online: true
+    aliases: ["shekem electric", "shekem"]
+
+  - id: ikea
+    name_he: "איקאה"
+    name_en: "IKEA"
+    domain: "ikea.com"
+    category: home
+    is_online: true
+    aliases: ["ikea"]
+
+  - id: ace
+    name_he: "אייס"
+    name_en: "ACE"
+    domain: "ace.co.il"
+    category: home
+    is_online: true
+    aliases: ["ace"]
+
+  - id: home_center
+    name_he: "הום סנטר"
+    name_en: "Home Center"
+    domain: "homecenter.co.il"
+    category: home
+    is_online: true
+    aliases: ["home center", "homecenter"]
+
+  - id: steimatzky
+    name_he: "סטימצקי"
+    name_en: "Steimatzky"
+    domain: "steimatzky.co.il"
+    category: books_gifts
+    is_online: true
+    aliases: ["steimatzky"]
+
+  - id: tzomet_sfarim
+    name_he: "צומת ספרים"
+    name_en: "Tzomet Sfarim"
+    domain: "booknet.co.il"
+    category: books_gifts
+    is_online: true
+    aliases: ["tzomet sfarim", "booknet"]
+
+  - id: zer4u
+    name_he: "זר פור יו"
+    name_en: "ZER4U"
+    domain: "zer4u.co.il"
+    category: books_gifts
+    is_online: true
+    aliases: ["zer4u", "זר 4 יו"]
+
+  # --- Travel & Hotels ---
+  - id: fattal
+    name_he: "פתאל"
+    name_en: "Fattal Hotels"
+    domain: "fattal.co.il"
+    category: travel
+    is_online: true
+    aliases: ["fattal", "מלונות פתאל"]
+
+  - id: isrotel
+    name_he: "ישרוטל"
+    name_en: "Isrotel"
+    domain: "isrotel.co.il"
+    category: travel
+    is_online: true
+    aliases: ["isrotel", "מלונות ישרוטל"]
+
+  - id: dan_hotels
+    name_he: "מלונות דן"
+    name_en: "Dan Hotels"
+    domain: "danhotels.co.il"
+    category: travel
+    is_online: true
+    aliases: ["dan hotels", "דן מלונות"]
+
+  - id: brown_hotels
+    name_he: "מלונות בראון"
+    name_en: "Brown Hotels"
+    domain: "brownhotels.com"
+    category: travel
+    is_online: true
+    aliases: ["brown hotels", "בראון"]
+
+  # --- Insurance & Finance ---
+  - id: bituach_yashir
+    name_he: "ביטוח ישיר"
+    name_en: "Bituach Yashir (Direct Insurance)"
+    domain: "555.co.il"
+    category: insurance_travel
+    is_online: true
+    aliases: ["bituach yashir", "direct insurance", "555", "הקש על החמש"]
+
+  - id: mashbir
+    name_he: "המשביר לצרכן"
+    name_en: "HaMashbir"
+    domain: "365mashbir.co.il"
+    category: fashion
+    is_online: true
+    aliases: ["mashbir", "hamashbir", "המשביר", "משביר לצרכן"]
+
+  - id: toysrus
+    name_he: "טויס אר אס"
+    name_en: "Toys R Us"
+    domain: "toysrus.co.il"
+    category: baby_kids
+    is_online: true
+    aliases: ["toys r us", "toysrus"]
+
+  - id: elal
+    name_he: "אל על"
+    name_en: "EL AL"
+    domain: "elal.com"
+    category: travel
+    is_online: true
+    aliases: ["el al", "elal"]
+
+  - id: olam_hakolnoa
+    name_he: "עולם הקולנוע"
+    name_en: "Olam HaKolnoa"
+    domain: "c-world.co.il"
+    category: electronics
+    is_online: true
+    aliases: ["olam hakolnoa", "עולם הקולנוע והחשמל"]
+
+  - id: lastprice
+    name_he: "לאסטפרייס"
+    name_en: "LastPrice"
+    domain: "lastprice.co.il"
+    category: electronics
+    is_online: true
+    aliases: ["lastprice", "last price", "לאסט פרייס"]
+
+  - id: aliexpress
+    name_he: "אליאקספרס"
+    name_en: "AliExpress"
+    domain: "aliexpress.com"
+    category: electronics
+    is_online: true
+    aliases: ["aliexpress", "אלי אקספרס"]

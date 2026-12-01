@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets, credentials, and local runtime state
+.env
+.env.*
+*.enc
+*.key
+*cookies*.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.log
+
+# IDE / tooling
+.checkmarx/
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,309 @@
+instruments:
+  # Hever Blue (populated dynamically by hvr_public connector from teamimcard_branches.json)
+  - id: hvr_teamim_blue
+    club_id: hvr
+    name_he: "כרטיס חבר טעמים (כחול)"
+    name_en: "Hever Teamim Card (Blue)"
+    discount_percent: 30.0
+    monthly_load_cap_nis: 1000.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "30% load discount on Hever Teamim card up to 1,000 NIS/month across 1,600+ restaurants & cafes."
+    source_url: https://www.hvr.co.il/
+    last_verified_at: "2026-11-30"
+
+  # Hever Yellow (populated dynamically by hvr_public connector from giftcard.json)
+  - id: hvr_giftcard_yellow
+    club_id: hvr
+    name_he: "חבר גיפט קארד (צהוב)"
+    name_en: "Hever Giftcard (Yellow)"
+    discount_percent: 25.0
+    monthly_load_cap_nis: 2000.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "20%-30% load discount (avg ~25% tier) on Hever Giftcard across 340+ retail & fashion chains."
+    source_url: https://www.hvr.co.il/
+    last_verified_at: "2026-11-30"
+
+  # Mizrahi Tefahot Executive Gift Card (15% off across 100+ chains)
+  - id: mizrahi_executive_giftcard
+    club_id: mizrahi_tefahot
+    name_he: "כרטיס הטבות נטען מזרחי טפחות (Executive Gift Card)"
+    name_en: "Mizrahi Tefahot Executive Gift Card"
+    discount_percent: 15.0
+    monthly_load_cap_nis: 1500.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "15% load discount for Mizrahi Tefahot HaKartis holders across 100+ major Israeli retail & fashion chains."
+    source_url: https://www.mizrahi-tefahot.co.il/he/private/credit-cards/katom/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "פוקס הום"
+      - "טרמינל איקס"
+      - "גולף"
+      - "גולף אנד קו"
+      - "מנגו"
+      - "שילב"
+      - "פקטורי 54"
+      - "אמריקן איגל"
+      - "ללין"
+      - "קסטרו"
+      - "הודיס"
+      - "אורבניקה"
+      - "אירוקה"
+      - "דלתא"
+      - "סטימצקי"
+      - "צומת ספרים"
+      - "סופר פארם"
+      - "מגה ספורט"
+      - "נעמן"
+      - "ורדינון"
+      - "רנואר"
+      - "טוונטי פור סבן"
+      - "אדידס"
+      - "נייקי"
+      - "פוט לוקר"
+      - "אייס"
+      - "הום סנטר"
+
+  # HTZone Multi-Brand Gift Card (Zone / Tav)
+  - id: htzone_giftcard
+    club_id: htzone
+    name_he: "תו קנייה / גיפט קארד הייטקזון"
+    name_en: "HTZone Multi-Brand Gift Card"
+    discount_percent: 14.0
+    monthly_load_cap_nis: 2000.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Discounted digital gift cards (~12%-16% depending on brand) for HTZone members."
+    source_url: https://www.htzone.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "פוקס הום"
+      - "קסטרו"
+      - "גולף"
+      - "שופרסל"
+      - "סופר פארם"
+      - "וולט"
+      - "ארומה"
+      - "רולדין"
+      - "מקדונלדס"
+      - "דלתא"
+      - "שילב"
+      - "אייס"
+      - "מגה ספורט"
+      - "רנואר"
+
+  # Behatsdaa Loaded Card / Multi-Brand Vouchers
+  - id: behatsdaa_giftcard
+    club_id: behatsdaa
+    name_he: "תו קנייה / שובר רשתות בהצדעה"
+    name_en: "Behatsdaa Subsidized Retail Vouchers"
+    discount_percent: 20.0
+    monthly_load_cap_nis: 1500.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Subsidized retail & dining vouchers for IDF reservists & discharged soldiers (typical 18%-25% off)."
+    source_url: https://www.behatsdaa.org.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "פוקס הום"
+      - "קסטרו"
+      - "גולף"
+      - "שופרסל"
+      - "סופר פארם"
+      - "ארומה"
+      - "קפה גרג"
+      - "רולדין"
+      - "מקדונלדס"
+      - "סינמה סיטי"
+      - "הוט סינמה"
+      - "פלאנט"
+      - "דלתא"
+      - "מגה ספורט"
+
+  # DreamCard VIP (Fox Group)
+  - id: dreamcard_vip
+    club_id: dreamcard
+    name_he: "דרים כארד VIP (קבוצת פוקס)"
+    name_en: "DreamCard VIP (Fox Group)"
+    discount_percent: 10.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "10% points accumulation on all Fox Group brands + 30% birthday month discount (up to 500 NIS per brand)."
+    source_url: https://www.dreamcard.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "פוקס הום"
+      - "טרמינל איקס"
+      - "אמריקן איגל"
+      - "מנגו"
+      - "ללין"
+      - "שילב"
+      - "בילבונג"
+      - "פוט לוקר"
+      - "סאנגלס האט"
+      - "ארי"
+      - "יאנגה"
+      - "נייטיב"
+      - "רובי ביי"
+
+  # FIBI Beyond Swish Reloadable Card (~15% off across major chains)
+  - id: fibi_beyond_swish
+    club_id: fibi_beyond
+    name_he: "ארנק נטען Swish (הבינלאומי Beyond)"
+    name_en: "FIBI Beyond Reloadable Gift Card (Swish)"
+    discount_percent: 15.0
+    monthly_load_cap_nis: 1500.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "15% load discount on FIBI Beyond reloadable digital gift card across major Israeli retail & dining chains."
+    source_url: https://www.fibi.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "פוקס הום"
+      - "קסטרו"
+      - "גולף"
+      - "מנגו"
+      - "שילב"
+      - "סופר פארם"
+      - "שופרסל"
+      - "ארומה"
+      - "רולדין"
+      - "דלתא"
+      - "סטימצקי"
+      - "רנואר"
+
+  # Tav HaZahav (Shufersal Multi-Brand Voucher — typically 10%-15% off via clubs/cards)
+  - id: tav_hazahav
+    club_id: shufersal_card
+    name_he: "תו הזהב (שופרסל)"
+    name_en: "Tav HaZahav (Shufersal Multi-Brand Voucher)"
+    discount_percent: 12.0
+    monthly_load_cap_nis: 2000.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Multi-brand voucher accepted at Shufersal, Be Pharm, and 100+ fashion/home/electronics chains (~10%-15% off via clubs/cards)."
+    source_url: https://www.shufersal.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "שופרסל"
+      - "Be פארם"
+      - "פוקס"
+      - "פוקס הום"
+      - "קסטרו"
+      - "גולף"
+      - "הודיס"
+      - "אורבניקה"
+      - "דלתא"
+      - "שילב"
+      - "רנואר"
+      - "מגה ספורט"
+      - "סטימצקי"
+      - "צומת ספרים"
+      - "אייס"
+      - "הום סנטר"
+      - "מחסני חשמל"
+      - "שקם אלקטריק"
+      - "מוצצים"
+
+  # Bank Hapoalim — Poalim Wonder Gift Card & Vouchers
+  - id: poalim_wonder_card
+    club_id: poalim_wonder
+    name_he: "הטבות ושוברי פועלים וונדר (נקודות)"
+    name_en: "Poalim Wonder Points Vouchers"
+    discount_percent: 15.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Redeem Poalim Wonder points for discounted vouchers, 1+1 cinema & retail gift cards."
+    source_url: https://www.bankhapoalim.co.il/he/poalim-wonder
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "פוקס"
+      - "קסטרו"
+      - "גולף"
+      - "סופר פארם"
+      - "וולט"
+      - "ארומה"
+      - "רולדין"
+      - "מקדונלדס"
+      - "סינמה סיטי"
+      - "פלאנט"
+      - "הוט סינמה"
+      - "שופרסל"
+
+  # Bank Leumi — Leumi Goodys Vouchers
+  - id: leumi_goodys_vouchers
+    club_id: leumi_goodys
+    name_he: "הטבות ושוברי לאומי גודיז"
+    name_en: "Leumi Goodys Digital Vouchers"
+    discount_percent: 15.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Redeem Leumi Goodys points for 1+1 cinema, dining vouchers, and retail gift cards."
+    source_url: https://www.leumi.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "סינמה סיטי"
+      - "פלאנט"
+      - "הוט סינמה"
+      - "ארומה"
+      - "קפה גרג"
+      - "קפה קפה"
+      - "רולדין"
+      - "מקדונלדס"
+      - "וולט"
+      - "פוקס"
+      - "קסטרו"
+      - "סופר פארם"
+
+  # Club365 VIP (HaMashbir / Home Center / Toys R Us)
+  - id: club365_vip_cashback
+    club_id: club365
+    name_he: "צבירת קאשבק מועדון 365 VIP"
+    name_en: "Club365 VIP Cashback (HaMashbir Group)"
+    discount_percent: 12.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Cashback points accumulation (10%-15% by department) at HaMashbir, Home Center & partner chains."
+    source_url: https://www.365mashbir.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "המשביר לצרכן"
+      - "הום סנטר"
+      - "טויס אר אס"
+
+  # BuyMe ALL / Chef Multi-Brand Gift Card (via club/credit-card BuyMe discounts)
+  - id: buyme_all_card
+    club_id: buyme
+    name_he: "BUYME ALL / CHEF (שובר מתנה דיגיטלי)"
+    name_en: "BuyMe Multi-Brand Gift Card"
+    discount_percent: 10.0
+    double_discount_allowed: true
+    channel: both
+    terms_summary: "Digital gift card accepted at 1,000+ restaurants, spas & retail chains (often discounted 8%-15% via Amex/Cal/Max/clubs)."
+    source_url: https://buyme.co.il/
+    last_verified_at: "2026-11-30"
+    seed_merchants:
+      - "טאיזו"
+      - "בנדיקט"
+      - "קפה לנדוור"
+      - "ג'פניקה"
+      - "ארומה"
+      - "רולדין"
+      - "פוקס"
+      - "פוקס הום"
+      - "קסטרו"
+      - "גולף"
+      - "ללין"
+      - "שילב"
+      - "מוצצים"
+      - "סופר פארם"
+      - "פקטורי 54"
+      - "סטימצקי"
+      - "זר פור יו"

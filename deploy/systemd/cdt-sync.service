@@ -1,0 +1,15 @@
+[Unit]
+Description=clubs-discount-tracking Nightly Club Sync (Sequential Low-RAM Batch Job)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/clubs-discount-tracking
+Environment=CDT_ONNX_THREADS=2
+EnvironmentFile=-%h/.config/clubs-discount-tracking/env
+ExecStart=%h/clubs-discount-tracking/.venv/bin/cdt-sync --verbose
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=1536M
+CPUQuota=150%

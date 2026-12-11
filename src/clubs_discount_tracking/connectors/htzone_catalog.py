@@ -9,13 +9,27 @@ import logging
 import re
 from urllib.parse import unquote, urljoin
 
+import httpx
 from selectolax.lexbor import LexborHTMLParser
 
-from clubs_discount_tracking.models import BenefitType, Channel, RawOffer
+from clubs_discount_tracking.models import BenefitType, Channel, RawInstrumentMerchant, RawOffer
 
 logger = logging.getLogger(__name__)
 
 SITE_BASE = "https://www.htzone.co.il"
+
+# Public SSR voucher-zone merchant directory pages -> multi_brand_instruments IDs
+HTZONE_VOUCHER_ZONES: dict[int, str] = {
+    10: "htzone_all",
+    4: "htzone_giftzone",
+    5: "htzone_eatzone",
+    1: "htzone_chefzone",
+    6: "htzone_superzone",
+}
+
+_MERCHANT_QUALIFIER_RE = re.compile(
+    r"\s+(?:בשווי|בערך|בסך|במקום|כולל|ללא|למימוש|שובר|תו|ב-?\s*\d)\b.*$"
+)
 
 _ITEM_ID_RE = re.compile(r"/item/(\d+)")
 # "מחיר PRO ₪80" / "מחיר PRO מ - ₪ 435" / "מחיר חבר ₪199"
@@ -154,9 +168,11 @@ def parse_htzone_page(html_text: str, page_url: str, category: str | None = None
         dbl = True if "כולל כפל מבצעים" in card_text else (False if "ללא כפל מבצעים" in card_text else None)
         ch = Channel.ONLINE if ("אונליין" in low or "באתר בלבד" in low) else Channel.BOTH
 
-        # Merchant heuristic: "מבית X" / "לרשת X" / before '-'
-        m_brand = re.search(r"(?:מבית|לרשת|ברשת)\s+([^\-–|,₪]{2,35})", title)
+        # Merchant heuristic: "מבית X" / "לרשת X" / before '-', stripping trailing value/promo qualifiers
+        m_brand = re.search(r"(?:מבית|לרשת|ברשת)\s+([^\-–|,₪]{2,45})", title)
         merchant = m_brand.group(1).strip() if m_brand else re.split(r"\s[-–:|]\s", title, maxsplit=1)[0].strip()
+        merchant = _MERCHANT_QUALIFIER_RE.sub("", merchant).strip()
+        merchant = re.sub(r"^חנויות\s+", "", merchant).strip()
 
         clean_url = urljoin(SITE_BASE, f"/item/{item_id}")
         seen_ids.add(item_id)
@@ -192,7 +208,7 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
     seen_ext: set[str] = set()
 
     page.goto(SITE_BASE + "/", wait_until="domcontentloaded")
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(3000)
     home_html = page.content()
 
     for o in parse_htzone_page(home_html, SITE_BASE + "/", category="featured"):
@@ -225,3 +241,66 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
 
     logger.info("[htzone] catalog crawl: %d pages visited, %d offers extracted", 1 + len(sale_paths[: max(1, max_pages - 1)]), len(offers))
     return offers
+
+
+def parse_voucher_zone_page(html_text: str, instrument_id: str) -> list[RawInstrumentMerchant]:
+    """Parse participating business cards from an HTZone `/voucher-zone/<id>` SSR page."""
+    tree = LexborHTMLParser(html_text)
+    results: list[RawInstrumentMerchant] = []
+    seen_names: set[str] = set()
+
+    for card in tree.css('[data-testid="vz-business"]'):
+        name_el = card.css_first(".business_item_name")
+        name = re.sub(r"\s+", " ", name_el.text(strip=True)).strip() if name_el else ""
+        if not name:
+            continue
+        key = name.lower()
+        if key in seen_names:
+            continue
+        seen_names.add(key)
+
+        is_online = card.css_first(".honor_online") is not None
+        terms_el = card.css_first(".business_terms")
+        terms = re.sub(r"\s+", " ", terms_el.text(strip=True)).strip() if terms_el else ""
+
+        website_url: str | None = None
+        for a in card.css("a[href]"):
+            href = (a.attributes.get("href") or "").strip()
+            if href.startswith(("http://", "https://")) and "htzone.co.il" not in href:
+                website_url = href
+                break
+
+        results.append(
+            RawInstrumentMerchant(
+                instrument_id=instrument_id,
+                raw_merchant_name=name,
+                website_url=website_url,
+                limitations=terms[:300],
+                is_online=is_online,
+            )
+        )
+    return results
+
+
+def fetch_htzone_voucher_zones(timeout: float = 20.0) -> dict[str, list[RawInstrumentMerchant]]:
+    """Fetch all HTZone public `/voucher-zone/<id>` participating-merchant directories."""
+    out: dict[str, list[RawInstrumentMerchant]] = {}
+    with httpx.Client(
+        follow_redirects=True,
+        timeout=timeout,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; clubs-discount-tracking/1.0)"},
+    ) as client:
+        for vz_id, instrument_id in HTZONE_VOUCHER_ZONES.items():
+            url = f"{SITE_BASE}/voucher-zone/{vz_id}"
+            try:
+                resp = client.get(url)
+                if resp.status_code != 200:
+                    logger.warning("[htzone] voucher-zone/%d returned HTTP %d", vz_id, resp.status_code)
+                    continue
+                items = parse_voucher_zone_page(resp.text, instrument_id)
+                if items:
+                    out[instrument_id] = items
+                    logger.info("[htzone] voucher-zone/%d (%s): %d merchants", vz_id, instrument_id, len(items))
+            except Exception as exc:
+                logger.warning("[htzone] voucher-zone/%d fetch failed: %s", vz_id, exc)
+    return out

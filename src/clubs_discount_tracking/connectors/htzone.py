@@ -65,7 +65,14 @@ class HTZonePublicConnector(BaseConnector):
                                 offers.append(o)
                     except Exception as page_exc:
                         logger.debug("htzone page %s error: %s", url, page_exc)
-            return ConnectorPayload(offers=offers)
+            from clubs_discount_tracking.connectors.htzone_catalog import fetch_htzone_voucher_zones
+
+            try:
+                inst_merchants = fetch_htzone_voucher_zones(timeout=timeout)
+            except Exception as vz_exc:
+                logger.warning("htzone_public voucher-zone fetch failed: %s", vz_exc)
+                inst_merchants = {}
+            return ConnectorPayload(offers=offers, instrument_merchants=inst_merchants)
         except Exception as exc:
             logger.error("htzone_public failed: %s", exc)
             return ConnectorPayload(status=SyncStatus.ERROR, error_message=str(exc))

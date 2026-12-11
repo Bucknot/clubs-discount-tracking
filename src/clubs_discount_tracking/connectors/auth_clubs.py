@@ -146,7 +146,16 @@ class HTZoneAuthConnector(BaseAuthenticatedConnector):
     api_url_keywords = ("htzone", "benefit", "voucher", "deal", "catalog", "product", "item", "zone")
 
     def fetch_api_offers(self, page, *, max_pages: int) -> list[RawOffer] | None:
-        from clubs_discount_tracking.connectors.htzone_catalog import crawl_htzone_catalog
+        from clubs_discount_tracking.connectors.htzone_catalog import (
+            crawl_htzone_catalog,
+            fetch_htzone_voucher_zones,
+        )
+
+        try:
+            self.api_instrument_merchants = fetch_htzone_voucher_zones()
+        except Exception as exc:
+            logger.warning("[%s] voucher-zone directory fetch failed: %s", self.club_id, exc)
+            self.api_instrument_merchants = {}
 
         return crawl_htzone_catalog(page, max_pages=max_pages)
 

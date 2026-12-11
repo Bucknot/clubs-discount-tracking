@@ -314,24 +314,32 @@ class SearchEngine:
             include_giftcards=True,
         )
 
-        # Prefer verified scraped direct_offers over generic hardcoded multi-brand instrument guesses
-        # when the SAME club already has a direct_offer for this merchant.
-        direct_clubs = {d.club_id for d in deals if d.kind == "direct_offer"}
-        if direct_clubs:
-            _ESTIMATED_INSTRUMENTS = {
-                "behatsdaa_giftcard",
-                "htzone_giftcard",
-                "fibi_beyond_swish",
-                "poalim_wonder_card",
-                "leumi_goodys_vouchers",
-                "mizrahi_executive_giftcard",
-            }
+        # Prefer verified scraped direct_offers or verified scraped multi-brand instruments
+        # over generic hardcoded multi-brand instrument guesses for the SAME club.
+        _ESTIMATED_INSTRUMENTS = {
+            "behatsdaa_giftcard",
+            "htzone_giftcard",
+            "fibi_beyond_swish",
+            "poalim_wonder_card",
+            "leumi_goodys_vouchers",
+            "mizrahi_executive_giftcard",
+        }
+        verified_clubs = {
+            d.club_id
+            for d in deals
+            if d.kind == "direct_offer"
+            or (
+                d.kind in ("two_hop_instrument", "multi_brand_instrument")
+                and not any(d.id.startswith(f"inst::{iid}::") for iid in _ESTIMATED_INSTRUMENTS)
+            )
+        }
+        if verified_clubs:
             deals = [
                 d
                 for d in deals
                 if not (
-                    d.kind == "two_hop_instrument"
-                    and d.club_id in direct_clubs
+                    d.kind in ("two_hop_instrument", "multi_brand_instrument")
+                    and d.club_id in verified_clubs
                     and any(d.id.startswith(f"inst::{iid}::") for iid in _ESTIMATED_INSTRUMENTS)
                 )
             ]

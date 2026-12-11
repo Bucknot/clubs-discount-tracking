@@ -67,7 +67,67 @@ instruments:
       - "אייס"
       - "הום סנטר"
 
-  # HTZone Multi-Brand Gift Card (Zone / Tav)
+  # HTZone ALL / All-in Zone (populated dynamically from htzone.co.il/voucher-zone/10)
+  - id: htzone_all
+    club_id: htzone
+    name_he: "שובר HTZone ALL (אולין זון)"
+    name_en: "HTZone ALL / All-in Zone Voucher (20% off — 100 NIS for 80 NIS)"
+    discount_percent: 20.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "100 NIS HTZone ALL voucher sold for 80 NIS (20% off) across 800+ Israeli retail, fashion, dining & lifestyle chains. Includes double discounts where eligible."
+    source_url: https://www.htzone.co.il/voucher-zone/10
+    last_verified_at: "2026-12-11"
+
+  # HTZone GiftZone (populated dynamically from htzone.co.il/voucher-zone/4)
+  - id: htzone_giftzone
+    club_id: htzone
+    name_he: "שובר GiftZone (גיפט זון)"
+    name_en: "HTZone GiftZone Voucher (20% off — 100 NIS for 80 NIS)"
+    discount_percent: 20.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "100 NIS GiftZone voucher sold for 80 NIS (20% off, PRO² status) across 800+ leading fashion & retail chains. Includes double discounts."
+    source_url: https://www.htzone.co.il/item/67601
+    last_verified_at: "2026-12-11"
+
+  # HTZone EatZone (populated dynamically from htzone.co.il/voucher-zone/5)
+  - id: htzone_eatzone
+    club_id: htzone
+    name_he: "שובר EatZone (איט זון)"
+    name_en: "HTZone EatZone Voucher (20% off — 100 NIS for 80 NIS)"
+    discount_percent: 20.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "100 NIS EatZone voucher sold for 80 NIS (20% off, PRO² status) across 180+ restaurants & cafes."
+    source_url: https://www.htzone.co.il/item/88939
+    last_verified_at: "2026-12-11"
+
+  # HTZone ChefZone (populated dynamically from htzone.co.il/voucher-zone/1)
+  - id: htzone_chefzone
+    club_id: htzone
+    name_he: "שובר ChefZone (שף זון)"
+    name_en: "HTZone ChefZone Voucher (20% off — 100 NIS for 80 NIS)"
+    discount_percent: 20.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "100 NIS ChefZone voucher sold for 80 NIS (20% off, PRO² status) across ~80 chef restaurants."
+    source_url: https://www.htzone.co.il/item/99194
+    last_verified_at: "2026-12-11"
+
+  # HTZone SuperZone (populated dynamically from htzone.co.il/voucher-zone/6)
+  - id: htzone_superzone
+    club_id: htzone
+    name_he: "שובר SuperZone (סופר זון)"
+    name_en: "HTZone SuperZone Voucher (11% off — 100 NIS for 89 NIS)"
+    discount_percent: 11.0
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "100 NIS SuperZone voucher sold for 89 NIS (11% off, PRO² status) across 820+ supermarkets, retail chains & restaurants."
+    source_url: https://www.htzone.co.il/item/105913
+    last_verified_at: "2026-12-11"
+
+  # HTZone Multi-Brand Gift Card (legacy static fallback, suppressed when scraped Zone vouchers exist)
   - id: htzone_giftcard
     club_id: htzone
     name_he: "תו קנייה / גיפט קארד הייטקזון"

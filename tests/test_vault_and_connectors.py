@@ -400,3 +400,53 @@ def test_max_hot_yours_upgraded_json_parsers():
     assert parsed.original_price_nis == 2000.0
     assert parsed.club_price_nis == 1759.0
     assert round(parsed.discount_percent or 0, 1) == 12.1
+
+
+def test_htzone_voucher_zone_parser_and_merchant_cleanup():
+    from clubs_discount_tracking.connectors.htzone_catalog import (
+        parse_htzone_page,
+        parse_voucher_zone_page,
+    )
+
+    vz_html = (
+        '<html><body>'
+        '<div class="business_item" data-testid="vz-business">'
+        '<div class="business_item_content"><div class="business_item_name">נעלי נמרוד</div></div>'
+        '<div class="business_data_drop_down"><div class="hidden-data">'
+        '<div><a href="https://www.nimrod.co.il/" target="_blank">לאתר &gt;</a></div>'
+        '<div class="business_terms">תקף בסניפים בלבד &nbsp;</div>'
+        '</div></div></div>'
+        '<div class="business_item" data-testid="vz-business">'
+        '<div class="honor_online">מכובד באונליין</div>'
+        '<div class="business_item_content"><div class="business_item_name">סוהו</div></div>'
+        '<div class="business_data_drop_down"><div class="hidden-data">'
+        '<div><a href="https://www.sohocenter.co.il/" target="_blank">לאתר &gt;</a></div>'
+        '<div class="business_terms">למימוש בסניפים ובאונליין</div>'
+        '</div></div></div>'
+        '</body></html>'
+    )
+    items = parse_voucher_zone_page(vz_html, "htzone_all")
+    assert len(items) == 2
+    nimrod = items[0]
+    assert nimrod.instrument_id == "htzone_all"
+    assert nimrod.raw_merchant_name == "נעלי נמרוד"
+    assert nimrod.website_url == "https://www.nimrod.co.il/"
+    assert nimrod.is_online is False
+    assert "תקף בסניפים בלבד" in nimrod.limitations
+    soho = items[1]
+    assert soho.raw_merchant_name == "סוהו"
+    assert soho.is_online is True
+
+    # Merchant name heuristic must strip trailing "בשווי 250" qualifier
+    tile_html = (
+        '<html><body>'
+        '<a href="/item/112494">שובר לרשת נעלי נמרוד בשווי 250 ₪ כולל כפל מבצעים | '
+        '14% הנחה לבעלי סטטוס PRO² מחיר PRO ₪215 ₪ 190 + 25</a>'
+        '</body></html>'
+    )
+    offers = parse_htzone_page(tile_html, "https://www.htzone.co.il/sale/1147")
+    assert len(offers) == 1
+    assert offers[0].raw_merchant_name == "נעלי נמרוד"
+    assert offers[0].original_price_nis == 250.0
+    assert offers[0].club_price_nis == 215.0
+    assert offers[0].discount_percent == 14.0

@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "clubs-discount-tracking-stdio": {
-      "command": "/home/ubuntu/clubs-discount-tracking/.venv/bin/cdt-serve",
+      "command": "/path/to/clubs-discount-tracking/.venv/bin/cdt-serve",
       "args": ["--transport", "stdio"],
       "env": {
         "CDT_ONNX_THREADS": "2",

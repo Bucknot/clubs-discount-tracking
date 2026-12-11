@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -60,6 +61,7 @@ class SearchEngine:
         self.resolver = EntityResolver(conn)
         self.embedder = embedder
         self.stale_after_hours = stale_after_hours
+        self._db_lock = threading.RLock()
 
     def refresh_entity_cache(self) -> None:
         self.resolver.reload_cache()
@@ -273,6 +275,32 @@ class SearchEngine:
         """
         t0 = time.perf_counter()
         metrics = get_metrics()
+        with self._db_lock:
+            return self._compare_merchant_locked(
+                merchant_query,
+                t0=t0,
+                metrics=metrics,
+                purchase_amount_nis=purchase_amount_nis,
+                clubs=clubs,
+                channel=channel,
+                include_other_clubs=include_other_clubs,
+                limit=limit,
+                debug=debug,
+            )
+
+    def _compare_merchant_locked(
+        self,
+        merchant_query: str,
+        *,
+        t0: float,
+        metrics: Any,
+        purchase_amount_nis: float | None = None,
+        clubs: list[str] | None = None,
+        channel: str = "any",
+        include_other_clubs: bool = False,
+        limit: int = 25,
+        debug: bool = False,
+    ) -> dict[str, Any]:
         wallet = self._effective_wallet(clubs)
         candidates = self.resolver.resolve_query(merchant_query)
         matched_ids = [mid for mid, conf in candidates if conf >= 0.84][:3]
@@ -286,8 +314,31 @@ class SearchEngine:
             include_giftcards=True,
         )
 
+        # Prefer verified scraped direct_offers over generic hardcoded multi-brand instrument guesses
+        # when the SAME club already has a direct_offer for this merchant.
+        direct_clubs = {d.club_id for d in deals if d.kind == "direct_offer"}
+        if direct_clubs:
+            _ESTIMATED_INSTRUMENTS = {
+                "behatsdaa_giftcard",
+                "htzone_giftcard",
+                "fibi_beyond_swish",
+                "poalim_wonder_card",
+                "leumi_goodys_vouchers",
+                "mizrahi_executive_giftcard",
+            }
+            deals = [
+                d
+                for d in deals
+                if not (
+                    d.kind == "two_hop_instrument"
+                    and d.club_id in direct_clubs
+                    and any(d.id.startswith(f"inst::{iid}::") for iid in _ESTIMATED_INSTRUMENTS)
+                )
+            ]
+
         used_fallback = False
-        # Fallback to strict hybrid search if merchant wasn't in canonical table yet
+        # Fallback to strict lexical-verified search if merchant wasn't in canonical table yet.
+        # Reject unrelated semantic-only hits whose title/merchant do not contain the query tokens!
         if not deals:
             used_fallback = True
             fallback = self.search_benefits(
@@ -297,7 +348,16 @@ class SearchEngine:
                 include_giftcards=True,
                 limit=max(1, min(limit, 100)),
             )
-            deals = fallback
+            q_tokens = [t for t in normalize_text(merchant_query).split() if len(t) >= 2]
+            if q_tokens:
+                strict_fallback: list[DealResult] = []
+                for d in fallback:
+                    hay = normalize_text(f"{d.title} {d.merchant_name_he or ''} {d.merchant_name_en or ''}")
+                    if all(tok in hay for tok in q_tokens):
+                        strict_fallback.append(d)
+                deals = strict_fallback
+            else:
+                deals = fallback
         else:
             deals.sort(key=lambda d: (d.economics.eligible, d.economics.rank_score), reverse=True)
 
@@ -372,6 +432,34 @@ class SearchEngine:
         """
         t0 = time.perf_counter()
         metrics = get_metrics()
+        with self._db_lock:
+            return self._search_benefits_locked(
+                query,
+                t0=t0,
+                metrics=metrics,
+                clubs=clubs,
+                category=category,
+                city=city,
+                purchase_amount_nis=purchase_amount_nis,
+                include_giftcards=include_giftcards,
+                limit=limit,
+                debug_out=debug_out,
+            )
+
+    def _search_benefits_locked(
+        self,
+        query: str,
+        *,
+        t0: float,
+        metrics: Any,
+        clubs: list[str] | None = None,
+        category: str | None = None,
+        city: str | None = None,
+        purchase_amount_nis: float | None = None,
+        include_giftcards: bool = True,
+        limit: int = 10,
+        debug_out: dict[str, Any] | None = None,
+    ) -> list[DealResult]:
         wallet = self._effective_wallet(clubs)
         filter_clubs = {c.strip().lower() for c in clubs if c.strip()} if clubs else None
         norm_city = normalize_text(city) if city else ""
@@ -554,6 +642,17 @@ class SearchEngine:
         clubs: list[str] | None = None,
         limit: int = 15,
     ) -> list[DealResult]:
+        with self._db_lock:
+            return self._find_city_benefits_locked(city, category=category, clubs=clubs, limit=limit)
+
+    def _find_city_benefits_locked(
+        self,
+        city: str,
+        *,
+        category: str | None = None,
+        clubs: list[str] | None = None,
+        limit: int = 15,
+    ) -> list[DealResult]:
         wallet = self._effective_wallet(clubs)
         filter_clubs = {c.strip().lower() for c in clubs if c.strip()} if clubs else None
         norm_city = normalize_text(city)
@@ -611,6 +710,10 @@ class SearchEngine:
         return deals[:limit]
 
     def get_benefit_details(self, benefit_id: str) -> dict[str, Any] | None:
+        with self._db_lock:
+            return self._get_benefit_details_locked(benefit_id)
+
+    def _get_benefit_details_locked(self, benefit_id: str) -> dict[str, Any] | None:
         if benefit_id.startswith("inst::"):
             parts = benefit_id.split("::", 2)
             if len(parts) != 3:

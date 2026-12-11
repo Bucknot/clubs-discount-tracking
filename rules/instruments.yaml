@@ -66,6 +66,126 @@ instruments:
       - "פוט לוקר"
       - "אייס"
       - "הום סנטר"
+      - "גולף קידס"
+      - "אינטימה"
+      - "פולגת"
+      - "כיתן"
+      - "סבון של פעם"
+      - "אפרודיטה"
+      - "בוניטה דה מאס"
+      - "מגנוליה"
+      - "הום סטייל"
+      - "המשביר לצרכן"
+      - "Be פארם"
+      - "קרייזי ליין"
+      - "גולברי"
+      - "סקצ'רס"
+      - "ווישוז"
+      - "אוריג'ינלס"
+      - "טויס אר אס"
+      - "כפר השעשועים"
+      - "מוצצים"
+      - "קרביץ"
+      - "אופטיקנה"
+      - "שקם אלקטריק"
+      - "מחסני חשמל"
+      - "סולתם"
+      - "צ'ילדרנס פלייס"
+      - "רובי ביי"
+      - "ארי"
+      - "בילבונג"
+      - "סאנגלס האט"
+      - "יאנגה"
+
+  # Cal Experience Store Multi-Brand Vouchers (populated dynamically by cal connector)
+  - id: cal_golf_group
+    club_id: cal
+    name_he: "תו קנייה קבוצת גולף (כאל)"
+    name_en: "Cal GOLF Group Voucher (22.5% off — 200 NIS for 155 NIS)"
+    discount_percent: 22.5
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "200 NIS GOLF Group voucher for 155 NIS (22.5% off) via Cal Experience Store (requires 1,500 NIS monthly card spend). Valid in-store across GOLF, Golf Kids, Golf & Co, Intima, Polgat, Kitan & SABON."
+    source_url: https://www.cal-store.co.il/product.php?pid=A45AAE97-B4B6-4AA4-8E69-12C508BFB013&cid=F3873DBB-2B5D-4BC2-93F4-2C3B55C66ED6
+    last_verified_at: "2026-12-11"
+
+  - id: cal_dreamcard
+    club_id: cal
+    name_he: "שובר DREAM CARD (כאל)"
+    name_en: "Cal DREAM CARD Voucher (20.5% off — 200 NIS for 159 NIS)"
+    discount_percent: 20.5
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "200 NIS DREAM CARD voucher for 159 NIS (20.5% off) via Cal app/store (requires 1,500 NIS monthly card spend). Valid in-store across Fox Group brands (excludes Terminal X & online)."
+    source_url: https://www.cal-store.co.il/product.php?pid=EB9AD689-5407-4D38-B788-8B6133F02BFE&cid=FDA4FB78-FA03-4BA4-8B2B-DCF81D526F5E
+    last_verified_at: "2026-12-11"
+
+  - id: cal_nv_giftcard
+    club_id: cal
+    name_he: "שובר NV GIFT CARD (כאל)"
+    name_en: "Cal NV GIFT CARD Voucher (20.5% off — 200 NIS for 159 NIS)"
+    discount_percent: 20.5
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "200 NIS NV GIFT CARD voucher for 159 NIS (20.5% off) via Cal app/store (requires 1,500 NIS monthly card spend). Valid in-store at Vardinon, Naaman, Home Style, Bonita de Mas, Aphrodita & Magnolia."
+    source_url: https://www.cal-store.co.il/product.php?pid=DBAA1A61-5C42-4CF3-95E5-508456944C47&cid=BC195B9F-470A-4D30-AE18-E14B8A01477B
+    last_verified_at: "2026-12-11"
+
+  - id: cal_powergift
+    club_id: cal
+    name_he: "תו קנייה PowerGift (כאל)"
+    name_en: "Cal PowerGift Voucher (16.7% off — 150 NIS for 125 NIS)"
+    discount_percent: 16.7
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "150 NIS PowerGift voucher for 125 NIS (16.7% off) via Cal Experience Store (requires 1,500 NIS monthly card spend). Valid in-store at Home Center."
+    source_url: https://www.cal-store.co.il/product.php?pid=020FB541-3FF7-45F8-A0EC-377494041D21&cid=F3873DBB-2B5D-4BC2-93F4-2C3B55C66ED6
+    last_verified_at: "2026-12-11"
+
+  # Diners Experience Store Multi-Brand Vouchers (populated dynamically by diners connector)
+  - id: diners_golf_group
+    club_id: diners
+    name_he: "תו קנייה קבוצת גולף (דיינרס)"
+    name_en: "Diners GOLF Group Voucher (21.7% off — 300 NIS for 235 NIS)"
+    discount_percent: 21.7
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "300 NIS GOLF Group voucher for 235 NIS (21.7% off) via Diners Experience Store (requires 1,500 NIS monthly card spend). Valid in-store across GOLF, Golf Kids, Golf & Co, Intima, Polgat, Kitan & SABON."
+    source_url: https://www.diners-store.co.il/product.php?pid=5718DD2F-5F1D-4BF7-8A54-AEF95FA9F248&cid=15E4C102-D0A9-4D84-BE6C-EFA3A992D3D9
+    last_verified_at: "2026-12-11"
+
+  - id: diners_dreamcard
+    club_id: diners
+    name_he: "שובר DREAM CARD (דיינרס)"
+    name_en: "Diners DREAM CARD Voucher (20.5% off — 200 NIS for 159 NIS)"
+    discount_percent: 20.5
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "200 NIS DREAM CARD voucher for 159 NIS (20.5% off) via Diners Experience Store (requires 1,500 NIS monthly card spend). Valid in-store across Fox Group brands (excludes Terminal X & online)."
+    source_url: https://www.diners-store.co.il/product.php?pid=86455D58-1EDC-4B69-9C7D-12EB89C4EB96&cid=25B87326-12CC-44CE-B3DB-9E772AAAAA27
+    last_verified_at: "2026-12-11"
+
+  - id: diners_nv_giftcard
+    club_id: diners
+    name_he: "שובר NV GIFT CARD (דיינרס)"
+    name_en: "Diners NV GIFT CARD Voucher (20.5% off — 200 NIS for 159 NIS)"
+    discount_percent: 20.5
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "200 NIS NV GIFT CARD voucher for 159 NIS (20.5% off) via Diners Experience Store (requires 1,500 NIS monthly card spend). Valid in-store at Vardinon, Naaman, Home Style, Bonita de Mas, Aphrodita & Magnolia."
+    source_url: https://www.diners-store.co.il/product.php?pid=A2C53C32-FCCE-4A69-8660-E963B9C39D02&cid=08242CA9-15A9-4945-9231-F81398B5B637
+    last_verified_at: "2026-12-11"
+
+  - id: diners_powergift
+    club_id: diners
+    name_he: "תו קנייה PowerGift (דיינרס)"
+    name_en: "Diners PowerGift Voucher (16.7% off — 150 NIS for 125 NIS)"
+    discount_percent: 16.7
+    double_discount_allowed: true
+    channel: in_store
+    terms_summary: "150 NIS PowerGift voucher for 125 NIS (16.7% off) via Diners Experience Store (requires 1,500 NIS monthly card spend). Valid in-store at Home Center."
+    source_url: https://www.diners-store.co.il/product.php?pid=16838A4A-E9C1-465D-B7F2-4F117FB0A041&cid=15E4C102-D0A9-4D84-BE6C-EFA3A992D3D9
+    last_verified_at: "2026-12-11"
 
   # HTZone ALL / All-in Zone (populated dynamically from htzone.co.il/voucher-zone/10)
   - id: htzone_all

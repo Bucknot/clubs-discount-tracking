@@ -450,3 +450,41 @@ def test_htzone_voucher_zone_parser_and_merchant_cleanup():
     assert offers[0].original_price_nis == 250.0
     assert offers[0].club_price_nis == 215.0
     assert offers[0].discount_percent == 14.0
+
+
+def test_cal_diners_multi_brand_voucher_expansion():
+    from clubs_discount_tracking.connectors.cal_diners import CalStoreConnector
+    from clubs_discount_tracking.models import RawOffer
+
+    offers = [
+        RawOffer(
+            club_id="cal",
+            external_id="1",
+            title="DREAM CARD",
+            description="DREAM CARD שובר כספי בשווי 200 ₪ רק ב-159 ₪",
+            source_url="https://www.cal-store.co.il/product.php?pid=1",
+        ),
+        RawOffer(
+            club_id="cal",
+            external_id="2",
+            title="תווי קנייה לקבוצת GOLF ב ₪ 155 במקום ₪200",
+            description="תווי קנייה לקבוצת GOLF",
+            source_url="https://www.cal-store.co.il/product.php?pid=2",
+        ),
+        RawOffer(
+            club_id="cal",
+            external_id="3",
+            title="NV GIFT CARD - שש רשתות מובילות בתו קנייה אחד",
+            description="ורדינון / נעמן / הום סטייל / בוניטה דה מאס / אפרודיטה / מגנוליה",
+            source_url="https://www.cal-store.co.il/product.php?pid=3",
+        ),
+    ]
+    inst = CalStoreConnector.extract_multi_brand_merchants(offers, "cal")
+    assert set(inst.keys()) == {"cal_dreamcard", "cal_golf_group", "cal_nv_giftcard"}
+    dream_names = {m.raw_merchant_name for m in inst["cal_dreamcard"]}
+    assert {"פוקס", "מנגו", "שילב", "ללין"}.issubset(dream_names)
+    assert "טרמינל איקס" not in dream_names
+    golf_names = {m.raw_merchant_name for m in inst["cal_golf_group"]}
+    assert {"גולף", "גולף אנד קו", "כיתן", "סבון של פעם"}.issubset(golf_names)
+    nv_names = {m.raw_merchant_name for m in inst["cal_nv_giftcard"]}
+    assert nv_names == {"ורדינון", "נעמן", "הום סטייל", "בוניטה דה מאס", "אפרודיטה", "מגנוליה"}

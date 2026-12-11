@@ -8,9 +8,79 @@ from urllib.parse import urljoin
 from selectolax.lexbor import LexborHTMLParser
 
 from clubs_discount_tracking.connectors.base import BaseConnector, ConnectorPayload
-from clubs_discount_tracking.models import RawOffer, SyncStatus
+from clubs_discount_tracking.models import RawInstrumentMerchant, RawOffer, SyncStatus
 
 logger = logging.getLogger(__name__)
+
+# Multi-brand group vouchers sold on cal-store.co.il & diners-store.co.il -> participating chains
+# Only emitted when the corresponding voucher is actively present in the live scraped catalog.
+_MULTI_BRAND_GROUPS: tuple[dict[str, object], ...] = (
+    {
+        "suffix": "golf_group",
+        "patterns": ("קבוצת golf", "קבוצת גולף"),
+        "is_online": False,
+        "limitations": "למימוש בסניפים בלבד | כולל כפל מבצעים והנחות | לא ניתן לפצל",
+        "merchants": (
+            "גולף",
+            "גולף קידס",
+            "גולף אנד קו",
+            "אינטימה",
+            "פולגת",
+            "כיתן",
+            "סבון של פעם",
+        ),
+    },
+    {
+        "suffix": "dreamcard",
+        "patterns": ("dream card", "דרים קארד"),
+        "is_online": False,
+        "limitations": "למימוש בסניפים בלבד (לא תקף בטרמינל X או באתרי הסחר) | כולל כפל מבצעים",
+        "merchants": (
+            "פוקס",
+            "פוקס הום",
+            "אמריקן איגל",
+            "מנגו",
+            "ללין",
+            "שילב",
+            "פוט לוקר",
+            "נייקי",
+            "בילבונג",
+            "סאנגלס האט",
+            "ארי",
+            "יאנגה",
+            "רובי ביי",
+            "נייטיב",
+            "פליינג טייגר",
+            "ג'מבו",
+            "אורבן אאוטפיטרס",
+            "אנתרופולוג'י",
+            "פרי פיפל",
+            "קוויקסילבר",
+            "צ'ילדרנס פלייס",
+        ),
+    },
+    {
+        "suffix": "nv_giftcard",
+        "patterns": ("nv gift card",),
+        "is_online": False,
+        "limitations": "למימוש בסניפים בלבד | כולל כפל מבצעים והנחות | ניתן לפצל למספר רכישות",
+        "merchants": (
+            "ורדינון",
+            "נעמן",
+            "הום סטייל",
+            "בוניטה דה מאס",
+            "אפרודיטה",
+            "מגנוליה",
+        ),
+    },
+    {
+        "suffix": "powergift",
+        "patterns": ("powergift", "פאוור גיפט"),
+        "is_online": False,
+        "limitations": "למימוש בסניפים בלבד | כולל כפל מבצעים והנחות | ניתן לפצל למספר רכישות",
+        "merchants": ("הום סנטר",),
+    },
+)
 
 
 class _CalWhiteLabelConnector(BaseConnector):
@@ -54,10 +124,35 @@ class _CalWhiteLabelConnector(BaseConnector):
                                 offers.append(offer)
                     except Exception as page_exc:
                         logger.debug("%s page %s error: %s", self.connector_id, cat_url, page_exc)
-            return ConnectorPayload(offers=offers)
+            inst_merchants = self.extract_multi_brand_merchants(offers, self.club_id)
+            return ConnectorPayload(offers=offers, instrument_merchants=inst_merchants)
         except Exception as exc:
             logger.error("%s connector failed: %s", self.connector_id, exc)
             return ConnectorPayload(status=SyncStatus.ERROR, error_message=str(exc))
+
+    @staticmethod
+    def extract_multi_brand_merchants(
+        offers: list[RawOffer],
+        club_id: str,
+    ) -> dict[str, list[RawInstrumentMerchant]]:
+        """Expand active multi-brand group vouchers (GOLF, DREAM CARD, NV, PowerGift) into two-hop links."""
+        out: dict[str, list[RawInstrumentMerchant]] = {}
+        haystacks = [f"{o.title} {o.description}".lower() for o in offers]
+        for group in _MULTI_BRAND_GROUPS:
+            patterns = group["patterns"]
+            if not any(any(p in h for p in patterns) for h in haystacks):
+                continue
+            inst_id = f"{club_id}_{group['suffix']}"
+            out[inst_id] = [
+                RawInstrumentMerchant(
+                    instrument_id=inst_id,
+                    raw_merchant_name=str(brand),
+                    limitations=str(group["limitations"]),
+                    is_online=bool(group["is_online"]),
+                )
+                for brand in group["merchants"]  # type: ignore[union-attr]
+            ]
+        return out
 
     @staticmethod
     def parse_listing_html(

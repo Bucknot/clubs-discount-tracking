@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from typing import Any
 from urllib.parse import urljoin
+
+from selectolax.lexbor import LexborHTMLParser
 
 from clubs_discount_tracking.connectors.base import BaseConnector, ConnectorPayload
 from clubs_discount_tracking.models import RawOffer, SyncStatus
@@ -18,6 +21,9 @@ logger = logging.getLogger(__name__)
 MAX_BASE = "https://www.max.co.il"
 MAX_LOBBY_API = f"{MAX_BASE}/api/benefits/getLobby"
 MAX_CAT_API = f"{MAX_BASE}/api/benefits/getCategoriesLobby"
+# www.max.co.il now sits behind a bot-challenge (302 to a challenge page), so the JSON API returns HTML.
+# The older public Max benefits site (run for Max by Swish) serves the same public catalog as plain HTML.
+LEGACY_BASE = "https://max-hatavot.co.il"
 
 
 def _as_str(val: Any) -> str:
@@ -115,8 +121,91 @@ class MaxHatavotConnector(BaseConnector):
             logger.info("[max] fetched %d unique public offers across %d categories", len(offers), len(cat_slugs))
             return ConnectorPayload(offers=offers)
         except Exception as exc:
+            logger.warning("max JSON API failed (%s); trying the public legacy site %s", exc, LEGACY_BASE)
+            try:
+                legacy = self.fetch_legacy()
+            except Exception as exc2:  # noqa: BLE001
+                legacy = []
+                logger.error("max legacy site failed: %s", exc2)
+            if legacy:
+                return ConnectorPayload(offers=legacy)
             logger.error("max connector failed: %s", exc)
-            return ConnectorPayload(status=SyncStatus.ERROR, error_message=str(exc))
+            return ConnectorPayload(status=SyncStatus.ERROR, error_message=f"max API: {exc}; legacy site gave no offers")
+
+    def fetch_legacy(self) -> list[RawOffer]:
+        offers: list[RawOffer] = []
+        seen: set[str] = set()
+
+        def add(cid: str, title: str, desc: str, category: str | None, image: str | None) -> None:
+            title = re.sub(r"\s+", " ", title).strip()
+            if not cid or not title or cid in seen:
+                return
+            seen.add(cid)
+            desc = re.sub(r"\s+", " ", desc or "").strip()
+            merchant = re.split(r"\s[-–:|]\s", title, maxsplit=1)[0].strip() or title
+            offers.append(RawOffer(
+                club_id="max", external_id=f"legacy::{cid}", title=title[:220], description=(desc or title)[:500],
+                raw_merchant_name=merchant[:120], category=category,
+                requires_monthly_card_spend_nis=2000.0 if "פינוק" in title + desc else None,
+                terms_raw=f"{title} {desc}"[:700], source_url=f"{LEGACY_BASE}/Business.aspx?catnumber={cid}", image_url=image,
+            ))
+
+        def collect(html: str, category: str | None) -> None:
+            tree = LexborHTMLParser(html)
+            # Style A (home / CategoryDetailsStyle): span.catogoryName + span.catogoryDescription
+            for name in tree.css("span.catogoryName"):
+                node = name.parent
+                cid = ""
+                for _ in range(4):
+                    if node is None:
+                        break
+                    blob = (node.attributes.get("onclick") or "") + " " + "".join(
+                        (a.attributes.get("onclick") or "") for a in node.css("a[onclick]"))
+                    m = re.search(r"catnumber=(\d+)", blob)
+                    if m:
+                        cid = m.group(1)
+                        break
+                    node = node.parent
+                if not cid:
+                    continue
+                d = node.css_first("span.catogoryDescription") if node is not None else None
+                img = node.css_first("img") if node is not None else None
+                add(cid, name.text(strip=True), d.text(strip=True) if d else "", category,
+                    img.attributes.get("src") if img else None)
+            # Style B (CaregoryDetails): a#..._CategoryName href=Business.aspx?catnumber=N
+            for a in tree.css('a[id$="_CategoryName"]'):
+                m = re.search(r"catnumber=(\d+)", a.attributes.get("href") or "")
+                if not m:
+                    continue
+                box = a.parent
+                for _ in range(4):
+                    if box is None or box.css_first('span[id$="_CategoryText"]'):
+                        break
+                    box = box.parent
+                d = box.css_first('span[id$="_CategoryText"]') if box is not None else None
+                img = box.css_first("img") if box is not None else None
+                add(m.group(1), a.text(strip=True), d.text(strip=True) if d else "", category,
+                    img.attributes.get("src") if img else None)
+
+        with self.make_http_client(timeout=30.0) as client:
+            home = client.get(f"{LEGACY_BASE}/HomePage.aspx")
+            home.raise_for_status()
+            collect(home.text, None)
+            menu = re.findall(
+                r'CategoryNumber" id="[^"]*" value="(\d+)".*?CategoryDesign" id="[^"]*" value="([^"]*)"', home.text, re.S)
+            names = re.findall(r'class="MenuCategoryName"[^>]*>([^<]*)</a>', home.text)
+            for idx, (cid, design) in enumerate(menu):
+                if not design.endswith(".aspx"):
+                    continue
+                time.sleep(1.0)
+                try:
+                    r = client.get(f"{LEGACY_BASE}/{design}", params={"CatOrder": cid})
+                    if r.status_code == 200:
+                        collect(r.text, names[idx].strip() if idx < len(names) else None)
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("max legacy category %s error: %s", cid, exc)
+        logger.info("[max] legacy public site: %d offers", len(offers))
+        return offers
 
     @staticmethod
     def parse_benefit(item: dict[str, Any], *, category: str | None = None) -> RawOffer | None:

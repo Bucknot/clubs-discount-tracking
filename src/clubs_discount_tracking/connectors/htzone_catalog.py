@@ -198,6 +198,21 @@ def parse_htzone_page(html_text: str, page_url: str, category: str | None = None
     return offers
 
 
+def _scroll_to_load(page, steps: int = 8) -> None:
+    """HTZone lazy-loads tiles while scrolling; without this only the first screen of each page is parsed."""
+    try:
+        last = -1
+        for _ in range(steps):
+            page.mouse.wheel(0, 6000)
+            page.wait_for_timeout(600)
+            height = page.evaluate("document.body.scrollHeight")
+            if height == last:
+                break
+            last = height
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("[htzone] scroll skipped: %s", exc)
+
+
 def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
     """
     Crawl HTZone from the logged-in Playwright page:
@@ -209,6 +224,7 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
 
     page.goto(SITE_BASE + "/", wait_until="domcontentloaded")
     page.wait_for_timeout(3000)
+    _scroll_to_load(page)
     home_html = page.content()
 
     for o in parse_htzone_page(home_html, SITE_BASE + "/", category="featured"):
@@ -223,14 +239,23 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
         href = (a.attributes.get("href") or "").split("#")[0].strip()
         if href and href.startswith("/sale/") and href not in sale_paths:
             sale_paths.append(href)
+    # Most sale hubs are only referenced inside the embedded Next.js payload (escaped "\/sale\/<id>"),
+    # not as <a href>. Collect those too, otherwise only ~4 hubs are visited.
+    flat = home_html.replace(chr(92) + "/", "/")
+    for sid in sorted({int(x) for x in re.findall(r"/sale/(\d+)", flat)}):
+        path = f"/sale/{sid}"
+        if path not in sale_paths:
+            sale_paths.append(path)
+    max_sale_pages = max(max_pages, int(__import__("os").environ.get("CDT_HTZONE_MAX_PAGES", "45")))
 
-    for path in sale_paths[: max(1, max_pages - 1)]:
+    for path in sale_paths[: max(1, max_sale_pages - 1)]:
         url = urljoin(SITE_BASE, path)
         try:
             resp = page.goto(url, wait_until="domcontentloaded")
             if resp is not None and resp.status >= 400:
                 continue
             page.wait_for_timeout(1800)
+            _scroll_to_load(page)
             html_text = page.content()
             for o in parse_htzone_page(html_text, url):
                 if o.external_id not in seen_ext:
@@ -239,7 +264,7 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
         except Exception as exc:
             logger.debug("[htzone] skipped %s: %s", url, exc)
 
-    logger.info("[htzone] catalog crawl: %d pages visited, %d offers extracted", 1 + len(sale_paths[: max(1, max_pages - 1)]), len(offers))
+    logger.info("[htzone] catalog crawl: %d pages visited (%d sale hubs found), %d offers extracted", 1 + len(sale_paths[: max(1, max_sale_pages - 1)]), len(sale_paths), len(offers))
     return offers
 
 

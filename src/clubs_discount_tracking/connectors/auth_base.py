@@ -189,13 +189,13 @@ class BaseAuthenticatedConnector(BaseConnector):
         if self.vault is None:
             return ConnectorPayload(
                 status=SyncStatus.AUTH_EXPIRED,
-                error_message=f"Vault not configured for {self.club_id}. Run `cdt-auth login {self.club_id}` or `cdt-auth import-cookies {self.club_id} <file>`.",
+                error_message=f"Vault not configured for {self.club_id}. Run `/workspace/mcp-servers/clubs-discount-tracking/login.sh {self.club_id}`.",
             )
         entry = self.vault.get_club(self.club_id)
         if not entry or (not entry.get("storage_state") and not entry.get("credentials")):
             return ConnectorPayload(
                 status=SyncStatus.AUTH_EXPIRED,
-                error_message=f"No session/credentials in vault for {self.club_id}. Run `cdt-auth login {self.club_id}` or `cdt-auth import-cookies {self.club_id} cookies.json`.",
+                error_message=f"No session/credentials in vault for {self.club_id}. Run `/workspace/mcp-servers/clubs-discount-tracking/login.sh {self.club_id}`.",
             )
 
         try:
@@ -259,7 +259,7 @@ class BaseAuthenticatedConnector(BaseConnector):
                         if login_status != SyncStatus.SUCCESS:
                             return ConnectorPayload(
                                 status=login_status,
-                                error_message=f"{self.club_id} requires interactive OTP or browser cookies. Run `cdt-auth login {self.club_id}` or `cdt-auth import-cookies {self.club_id} cookies.json`.",
+                                error_message=f"{self.club_id} requires interactive OTP or browser cookies. Run `/workspace/mcp-servers/clubs-discount-tracking/login.sh {self.club_id}`.",
                             )
 
                     try:
@@ -269,7 +269,7 @@ class BaseAuthenticatedConnector(BaseConnector):
                             status=gate_exc.status,
                             error_message=(
                                 f"{self.club_id}: {gate_exc}. "
-                                f"Re-authenticate with `cdt-auth login {self.club_id}` or `cdt-auth import-cookies {self.club_id} cookies.json`."
+                                f"Re-authenticate with `/workspace/mcp-servers/clubs-discount-tracking/login.sh {self.club_id}`."
                             ),
                         )
                     if api_offers is not None:
@@ -298,7 +298,7 @@ class BaseAuthenticatedConnector(BaseConnector):
                                 status=gate,
                                 error_message=(
                                     f"{self.club_id} session expired or gated ({gate.value}) at {page.url}. "
-                                    f"Re-authenticate with `cdt-auth login {self.club_id}` or `cdt-auth import-cookies {self.club_id} cookies.json`."
+                                    f"Re-authenticate with `/workspace/mcp-servers/clubs-discount-tracking/login.sh {self.club_id}`."
                                 ),
                             )
                         for o in self.parse_dom(html_text, page.url):

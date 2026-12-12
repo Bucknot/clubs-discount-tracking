@@ -13,6 +13,7 @@ import html
 import json
 import logging
 import math
+import os
 import random
 import re
 import time
@@ -226,8 +227,13 @@ def crawl_catalog(
     if known is not None:
         stalest = sorted(known, key=known.get)
         refresh = set(stalest[: math.ceil(len(stalest) / max(refresh_days, 1))])
+        # Leaves never read (timestamp 0) always go first; optional cap keeps one night's Behatsdaa part bounded.
+        cap = int(os.environ.get("CDT_BEHATSDAA_MAX_LEAVES", "0") or 0)
+        if cap > 0:
+            refresh = set(stalest[:cap])
 
     # queue items: (category_id, known_leaf, top_level_name)
+    deadline = time.time() + float(os.environ.get('CDT_BEHATSDAA_MAX_SECONDS', '0') or 0) if os.environ.get('CDT_BEHATSDAA_MAX_SECONDS') else None
     queue: list[tuple[int, bool, str]] = []
     queued: set[int] = set()
     for top in tree["data"]:
@@ -242,6 +248,9 @@ def crawl_catalog(
     requests_made = 0
     skipped_leaves = 0
     while queue and requests_made < max_requests:
+        if deadline is not None and time.time() > deadline:
+            logger.warning('[%s] time budget reached after %d requests; stopping crawl early (partial)', club_id, requests_made)
+            break
         batch: list[tuple[int, bool, str]] = []
         while queue and len(batch) < concurrency:
             item = queue.pop(0)

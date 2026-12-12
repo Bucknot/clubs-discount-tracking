@@ -38,3 +38,6 @@ htmlcov/
 .vscode/
 .idea/
 .DS_Store
+
+# Local deployment state (vault, sessions, DB, logs) - never commit
+state/

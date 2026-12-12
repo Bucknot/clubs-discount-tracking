@@ -98,39 +98,6 @@ def cmd_import_cookies(
         raise typer.Exit(1)
 
 
-@app.command("import-chrome")
-def cmd_import_chrome(
-    club_id: str = typer.Argument(..., help="Club ID (e.g. behatsdaa)"),
-) -> None:
-    """Copy the club's cookies from your local Chrome profile (macOS) into the encrypted vault.
-
-    Log in to the club site in Chrome first. Existing localStorage entries saved in the vault are kept.
-    """
-    from urllib.parse import urlparse
-
-    from clubs_discount_tracking.auth.chrome import ChromeImportError, extract_cookies
-    from clubs_discount_tracking.connectors.registry import get_auth_connector
-
-    vault = _get_vault()
-    connector = get_auth_connector(club_id, vault)
-    if connector is None or not connector.login_url:
-        console.print(f"[red]No authenticated connector with a login URL for club_id='{club_id}'[/red]")
-        raise typer.Exit(1)
-    host = urlparse(connector.login_url).hostname or ""
-    domain = ".".join(host.split(".")[-3:]) if host.endswith(".org.il") or host.endswith(".co.il") else ".".join(host.split(".")[-2:])
-    try:
-        cookies = extract_cookies(domain)
-    except ChromeImportError as exc:
-        console.print(f"[red]Error:[/red] {exc}")
-        raise typer.Exit(1)
-    if not cookies:
-        console.print(f"[yellow]No Chrome cookies for {domain}. Log in to the site in Chrome first.[/yellow]")
-        raise typer.Exit(1)
-    previous = (vault.get_club(club_id) or {}).get("storage_state") or {}
-    vault.set_storage_state(club_id, {"cookies": cookies, "origins": previous.get("origins", [])})
-    console.print(f"[green]Imported {len(cookies)} cookies for[/green] [bold]{club_id}[/bold] from Chrome: {sorted({c['name'] for c in cookies})}")
-
-
 @app.command("login")
 def cmd_login(
     club_id: str = typer.Argument(..., help="Club ID to authenticate interactively"),

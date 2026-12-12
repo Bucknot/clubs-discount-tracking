@@ -90,7 +90,12 @@ class BehatsdaaAuthConnector(BaseAuthenticatedConnector):
         known = {int(k): float(v) for k, v in (state.get("leaves") or {}).items()}
         last_full = float(state.get("last_full") or 0)
         full_due = last_full and time.time() - last_full > self.api_full_every_days * 86400
+        # A full crawl that was cut short (request cap / time budget) must NOT restart from scratch every night:
+        # continue incrementally (unread leaves count as never-fetched, so they are picked first) until one run completes.
         full = os.environ.get("CDT_BEHATSDAA_FULL") == "1" or not known or bool(full_due)
+        refresh_days = self.api_refresh_days
+        if known and not last_full and os.environ.get("CDT_BEHATSDAA_FULL") != "1":
+            full = False  # catch-up: leaves never read are fetched first, the rest rotate (bounded by the time budget)
         report: dict = {}
         try:
             offers = crawl_catalog(
@@ -98,7 +103,7 @@ class BehatsdaaAuthConnector(BaseAuthenticatedConnector):
                 self.club_id,
                 max_requests=self.api_max_requests,
                 known=None if full else known,
-                refresh_days=self.api_refresh_days,
+                refresh_days=refresh_days,
                 report=report,
             )
         except CatalogAuthError as exc:
@@ -123,11 +128,45 @@ class BehatsdaaAuthConnector(BaseAuthenticatedConnector):
         leaves = {c: ts for c, ts in known.items() if c not in retired}
         leaves.update(fetched)
         state["leaves"] = {str(c): ts for c, ts in leaves.items()}
-        if full and complete:
+        if complete and (full or not last_full):
             state["last_full"] = time.time()
         # Persist incremental state only after pipeline commits upsert_offers() to SQLite
         self._pending_state: dict | None = state
         return offers
+
+    def fetch(self, *, max_pages: int = 15, timeout: float = 25.0):
+        """Default: browser-free crawl over httpx with the stored member session.
+        Set CDT_BROWSER_FETCH=1 to use the original Playwright path instead."""
+        if os.environ.get("CDT_BROWSER_FETCH") == "1":
+            return super().fetch(max_pages=max_pages, timeout=timeout)
+        from clubs_discount_tracking.connectors.base import ConnectorPayload
+        from clubs_discount_tracking.connectors.httpx_page import HttpxPage
+
+        relogin = "Re-login: /workspace/mcp-servers/clubs-discount-tracking/login.sh behatsdaa request, then login.sh behatsdaa submit <code>"
+        entry = self.vault.get_club(self.club_id) if self.vault is not None else None
+        state = (entry or {}).get("storage_state")
+        if not state or not state.get("cookies"):
+            return ConnectorPayload(status=SyncStatus.AUTH_EXPIRED, error_message=f"No Behatsdaa session stored. {relogin}")
+        page = HttpxPage(state)
+        try:
+            page.warm_up()
+            try:
+                offers = self.fetch_api_offers(page, max_pages=max_pages)
+            except ApiGate as gate:
+                return ConnectorPayload(status=gate.status, error_message=f"behatsdaa: {gate}. {relogin}")
+            except Exception as exc:  # noqa: BLE001
+                logger.error("behatsdaa httpx crawl failed: %s", exc)
+                return ConnectorPayload(status=SyncStatus.ERROR, error_message=str(exc))
+            refreshed = page.cookies_as_state(state)
+            if refreshed.get("cookies"):
+                self.vault.set_storage_state(self.club_id, refreshed)
+        finally:
+            page.close()
+        return ConnectorPayload(
+            offers=offers or [],
+            partial=bool(getattr(self, "api_partial", False)),
+            scope=getattr(self, "api_scope", None),
+        )
 
     def on_upsert_committed(self) -> None:
         pending = getattr(self, "_pending_state", None)
@@ -186,10 +225,10 @@ class BituachYashirAuthConnector(BaseAuthenticatedConnector):
 
     connector_id = "bituach_yashir_auth"
     club_id = "bituach_yashir"
-    login_url = "https://www.555.co.il/personal-area/"
+    login_url = "https://www.555.co.il/pearl/apps/personalarea/"
     catalog_urls = (
-        "https://www.555.co.il/personal-area/",
-        "https://www.555.co.il/moadon-yashir/",
+        "https://www.555.co.il/pearl/apps/personalarea/",
+        "https://www.555.co.il/about/555club.html",
     )
     api_url_keywords = ("555", "yashir", "club", "benefit", "perk", "star", "voucher", "moadon")
     login_selectors = {

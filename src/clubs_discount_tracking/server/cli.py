@@ -11,12 +11,12 @@ from clubs_discount_tracking.observability import setup_logging
 from clubs_discount_tracking.server.api import create_app
 from clubs_discount_tracking.server.mcp_server import ServiceRuntime, create_mcp_server
 
-app = typer.Typer(help="Serve clubs-discount-tracking via stdio MCP (for OpenClaw) or HTTP REST + Streamable HTTP MCP.")
+app = typer.Typer(help="Serve clubs-discount-tracking via stdio MCP or HTTP REST + Streamable HTTP MCP.")
 
 
 @app.callback(invoke_without_command=True)
 def main(
-    transport: str = typer.Option("stdio", "--transport", "-t", help="'stdio' (zero idle RAM for OpenClaw) or 'http'"),
+    transport: str = typer.Option("stdio", "--transport", "-t", help="'stdio' or 'http'"),
     host: str | None = typer.Option(None, "--host", help="Bind host for HTTP mode"),
     port: int | None = typer.Option(None, "--port", help="Bind port for HTTP mode"),
     idle_exit_seconds: int | None = typer.Option(

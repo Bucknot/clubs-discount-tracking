@@ -144,7 +144,7 @@ def create_mcp_server(runtime: ServiceRuntime) -> MCPServer:
         club_ids: list[str] | None = None,
         preferred_city: str | None = None,
     ) -> dict[str, Any]:
-        """Get or save the user's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'mizrahi_tefahot', 'mami'])."""
+        """Get or save the household's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'cal', 'diners', 'isracard', 'mizrahi_tefahot', 'max']). Searches are limited to wallet clubs unless include_other_clubs=True."""
         if action == "set":
             return runtime.repo.set_wallet_profile(club_ids or [], preferred_city=preferred_city)
         return runtime.repo.get_wallet_profile()
@@ -173,63 +173,26 @@ def create_mcp_server(runtime: ServiceRuntime) -> MCPServer:
         club_id: str | None = None,
         skip_embeddings: bool = False,
     ) -> dict[str, Any]:
-        """Trigger an on-demand sync for a specific club ID (or all configured clubs if omitted)."""
-        ids = [club_id] if club_id else None
+        """Refresh benefits from PUBLIC club websites only (no logins). Pass a connector/club ID
+        (e.g. 'cal', 'diners', 'isracard', 'max', 'mizrahi_tefahot', 'htzone_public'), or omit it to refresh
+        the household's configured public connectors (CDT_SYNC_CONNECTORS). Slow (tens of seconds to minutes);
+        call only when the user asks for fresh data or get_sync_health reports stale data."""
+        import os as _os
+        if club_id:
+            ids = [club_id]
+        else:
+            env_ids = _os.environ.get("CDT_SYNC_CONNECTORS", "")
+            ids = [x.strip() for x in env_ids.split(",") if x.strip()] or None
         result = run_sync(
             runtime.conn,
             runtime.settings,
             connector_ids=ids,
+            include_auth=False,
             skip_embeddings=skip_embeddings,
         )
         runtime.engine.refresh_entity_cache()
         return result
 
-    @mcp.tool()
-    def behatsdaa_request_login_code(member_id: str) -> dict[str, Any]:
-        """
-        Start a Behatsdaa login: the site texts a one-time code to the member's phone.
-        `member_id` is the member's national ID. Then ask the user for the code and call
-        `behatsdaa_submit_login_code`. Needed when `get_sync_health` reports behatsdaa as auth_expired.
-        """
-        from clubs_discount_tracking.auth.behatsdaa_login import LoginError, request_login_code
-
-        try:
-            contact = request_login_code(_vault(runtime), member_id)
-        except LoginError as exc:
-            return {"ok": False, "error": str(exc)}
-        return {"ok": True, "sent_to": contact or None, "next": "Ask the user for the SMS code, then call behatsdaa_submit_login_code."}
-
-    @mcp.tool()
-    def behatsdaa_submit_login_code(code: str) -> dict[str, Any]:
-        """Finish the Behatsdaa login with the SMS code the user received; stores the session for the next sync."""
-        from clubs_discount_tracking.auth.behatsdaa_login import LoginError, submit_login_code
-
-        try:
-            count = submit_login_code(_vault(runtime), code)
-        except LoginError as exc:
-            return {"ok": False, "error": str(exc)}
-        return {"ok": True, "cookies_saved": count, "next": "Run trigger_sync with club_id='behatsdaa_auth' (or wait for the nightly sync)."}
-
-    @mcp.tool()
-    def htzone_login(email: str | None = None, password: str | None = None) -> dict[str, Any]:
-        """
-        Sign in to HTZone with the member's email and password and store the session for the next sync.
-        Omit both to reuse the credentials already saved in the vault (e.g. when get_sync_health reports
-        htzone as auth_expired). The credentials are stored encrypted so the nightly sync can sign in itself.
-        """
-        from clubs_discount_tracking.auth.htzone_login import LoginError, login_and_store
-
-        try:
-            count = login_and_store(_vault(runtime), email, password)
-        except LoginError as exc:
-            return {"ok": False, "error": str(exc)}
-        return {"ok": True, "cookies_saved": count, "next": "Run trigger_sync with club_id='htzone' (or wait for the nightly sync)."}
-
     return mcp
 
 
-def _vault(runtime: ServiceRuntime):
-    from clubs_discount_tracking.auth.vault import AuthVault
-
-    s = runtime.settings
-    return AuthVault(s.vault_path, s.vault_key_path, env_key=s.vault_key)

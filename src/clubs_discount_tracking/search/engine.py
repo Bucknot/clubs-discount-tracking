@@ -151,10 +151,17 @@ class SearchEngine:
             in_user_wallet=in_wallet,
         )
         lim = row["limitations"] or ""
-        is_est = bool(row["discount_is_estimate"])
-        est_note = (row["estimate_note"] or "") if is_est else ""
-        if is_est and not est_note:
+        verified_at = row["discount_verified_at"]
+        is_est = bool(row["discount_is_estimate"]) or not verified_at
+        est_note = row["estimate_note"] or ""
+        if not is_est and _is_stale(verified_at, 24 * 7):
+            # A percent read from the issuer more than a week ago is shown as an estimate until re-read.
+            is_est = True
+            est_note = f"Discount percent last read from the issuer on {str(verified_at)[:10]} (stale). {est_note}".strip()
+        elif is_est and not est_note:
             est_note = "Discount percent is an estimate, not read live from the issuer."
+        if not is_est:
+            est_note = ""  # verified: the read-from note lives in discount_source_url / terms
         link_src = (row["link_source_url"] or "").strip()
         terms = " | ".join(p for p in (row["terms_summary"] or "", lim, row["online_limitations"] or "") if p)
         if is_est:
@@ -185,6 +192,8 @@ class SearchEngine:
             is_estimate=is_est,
             estimate_note=est_note,
             acceptance_source_url=link_src,
+            discount_source_url=(row["discount_source_url"] or "") if verified_at else "",
+            discount_verified_at=verified_at,
         )
 
     def _fetch_merchant_deals(
@@ -237,7 +246,7 @@ class SearchEngine:
                        i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                        i.double_discount_allowed, i.channel AS inst_channel,
                        i.terms_summary, i.source_url, im.source_url AS link_source_url,
-                       i.discount_is_estimate, i.estimate_note,
+                       i.discount_is_estimate, i.estimate_note, i.discount_verified_at, i.discount_source_url,
                        c.name_en AS club_name_en, c.name_he AS club_name_he,
                        m.canonical_name_he, m.canonical_name_en
                 FROM instrument_merchants im
@@ -682,7 +691,7 @@ class SearchEngine:
                    i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                    i.double_discount_allowed, i.channel AS inst_channel,
                    i.terms_summary, i.source_url, im.source_url AS link_source_url,
-                       i.discount_is_estimate, i.estimate_note,
+                       i.discount_is_estimate, i.estimate_note, i.discount_verified_at, i.discount_source_url,
                    c.name_en AS club_name_en, c.name_he AS club_name_he,
                    m.canonical_name_he, m.canonical_name_en, m.primary_category
             FROM instrument_merchants im
@@ -721,7 +730,7 @@ class SearchEngine:
                        i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                        i.double_discount_allowed, i.channel AS inst_channel,
                        i.terms_summary, i.source_url AS instrument_source_url,
-                       i.discount_is_estimate, i.estimate_note,
+                       i.discount_is_estimate, i.estimate_note, i.discount_verified_at, i.discount_source_url,
                        c.name_en AS club_name_en, c.name_he AS club_name_he,
                        m.canonical_name_he, m.canonical_name_en, m.website_domain
                 FROM instrument_merchants im

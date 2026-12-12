@@ -115,6 +115,9 @@ def _run_single_connector(
     t_up0 = time.perf_counter()
     # 1. Upsert multi-brand instrument merchants (e.g. Hever Teamim & Giftcard)
     inst_total = 0
+    if payload.instruments:
+        inst_stats = repo.upsert_verified_instruments(payload.instruments, payload.instrument_family_prefix)
+        logger.info("[%s] verified instrument discounts: %s", connector.connector_id, inst_stats)
     for inst_id, items in payload.instrument_merchants.items():
         if items:
             inst_total += repo.upsert_instrument_merchants(inst_id, items, resolver)

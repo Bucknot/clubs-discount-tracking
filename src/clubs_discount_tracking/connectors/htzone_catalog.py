@@ -12,7 +12,7 @@ from urllib.parse import unquote, urljoin
 import httpx
 from selectolax.lexbor import LexborHTMLParser
 
-from clubs_discount_tracking.models import BenefitType, Channel, RawInstrumentMerchant, RawOffer
+from clubs_discount_tracking.models import BenefitType, Channel, RawInstrument, RawInstrumentMerchant, RawOffer
 
 logger = logging.getLogger(__name__)
 
@@ -332,3 +332,40 @@ def fetch_htzone_voucher_zones(timeout: float = 20.0) -> dict[str, list[RawInstr
             except Exception as exc:
                 logger.warning("[htzone] voucher-zone/%d fetch failed: %s", vz_id, exc)
     return out
+
+
+# Voucher products whose price/% HTZone shows on the member item pages (item id -> instrument id)
+HTZONE_VOUCHER_ITEMS: dict[int, str] = {
+    107082: "htzone_all",  # All-In Zone (voucher-zone/10)
+    67601: "htzone_giftzone",
+    88939: "htzone_eatzone",
+    99194: "htzone_chefzone",
+    105913: "htzone_superzone",
+}
+_STATED_PCT_RE = re.compile(r"(\d{1,2}(?:\.\d+)?)\s*%\s*הנחה")
+
+
+def derive_htzone_instrument_discounts(offers: list[RawOffer]) -> list[RawInstrument]:
+    """Real HTZone voucher discounts, read from the crawled item tiles (face value vs the member/PRO price)."""
+    out: dict[str, RawInstrument] = {}
+    for o in offers:
+        m = re.search(r"::(\d+)$", o.external_id or "")
+        inst = HTZONE_VOUCHER_ITEMS.get(int(m.group(1))) if m else None
+        if not inst or inst in out:
+            continue
+        face, price = o.original_price_nis, o.club_price_nis
+        if not face or not price or not (0 < price < face):
+            continue
+        computed = round((1 - price / face) * 100, 1)
+        text = f"{o.title} {o.description}"
+        stated = _STATED_PCT_RE.search(text)
+        pct = float(stated.group(1)) if stated and abs(float(stated.group(1)) - computed) <= 1.0 else computed
+        tier = "PRO² status" if "PRO" in text else "member price"
+        out[inst] = RawInstrument(
+            instrument_id=inst,
+            club_id="htzone",
+            discount_percent=pct,
+            source_url=o.source_url,
+            note=f"Read from the HTZone item page: ₪{price:g} for a ₪{face:g} voucher ({tier}, as shown to the logged-in member).",
+        )
+    return list(out.values())

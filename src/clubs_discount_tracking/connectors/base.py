@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 import httpx
 
-from clubs_discount_tracking.models import RawInstrumentMerchant, RawOffer, SyncStatus
+from clubs_discount_tracking.models import RawInstrument, RawInstrumentMerchant, RawOffer, SyncStatus
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,10 @@ DEFAULT_HEADERS = {
 class ConnectorPayload:
     offers: list[RawOffer] = field(default_factory=list)
     instrument_merchants: dict[str, list[RawInstrumentMerchant]] = field(default_factory=dict)
+    # Instruments whose discount % was read from the issuer this run (created/updated as verified)
+    instruments: list[RawInstrument] = field(default_factory=list)
+    # If set, instruments with this id prefix that are absent from instruments were retired by the issuer
+    instrument_family_prefix: str | None = None
     status: SyncStatus = SyncStatus.SUCCESS
     error_message: str | None = None
     partial: bool = False  # not a full snapshot: do not deactivate offers missing from it

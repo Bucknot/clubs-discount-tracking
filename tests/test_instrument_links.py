@@ -54,8 +54,8 @@ def test_links_without_source_url_are_rejected_and_sourced_ones_are_flagged():
     conn, repo, resolver = _db()
     _delta_offer(resolver, repo)
     repo.upsert_instrument_merchants(
-        "behatsdaa_giftcard",
-        [RawInstrumentMerchant(instrument_id="behatsdaa_giftcard", raw_merchant_name="דלתא")],  # no source_url
+        "mizrahi_executive_giftcard",
+        [RawInstrumentMerchant(instrument_id="mizrahi_executive_giftcard", raw_merchant_name="דלתא")],  # no source_url
         resolver,
     )
     assert conn.execute("SELECT COUNT(*) FROM instrument_merchants").fetchone()[0] == 0
@@ -90,7 +90,7 @@ def test_migration_purges_legacy_unsourced_links(tmp_path):
     repo.load_rules_dir(RULES_DIR)
     mid = EntityResolver(conn).resolve_or_create("דלתא", source="curated_instrument")
     conn.execute(
-        "INSERT INTO instrument_merchants (instrument_id, merchant_id, last_seen_at, source_url) VALUES ('behatsdaa_giftcard', ?, 'x', NULL)",
+        "INSERT INTO instrument_merchants (instrument_id, merchant_id, last_seen_at, source_url) VALUES ('mizrahi_executive_giftcard', ?, 'x', NULL)",
         (mid,),
     )
     conn.commit()

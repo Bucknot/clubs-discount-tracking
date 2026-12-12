@@ -338,6 +338,8 @@ class BaseAuthenticatedConnector(BaseConnector):
         return ConnectorPayload(
             offers=offers,
             instrument_merchants=dict(getattr(self, "api_instrument_merchants", {}) or {}),
+            instruments=list(getattr(self, "api_instruments", []) or []),
+            instrument_family_prefix=getattr(self, "api_instrument_family_prefix", None),
             partial=bool(getattr(self, "api_partial", False)),
             scope=getattr(self, "api_scope", None),
         )

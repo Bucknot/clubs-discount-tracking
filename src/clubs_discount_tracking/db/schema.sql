@@ -55,7 +55,9 @@ CREATE TABLE IF NOT EXISTS multi_brand_instruments (
     source_url TEXT,
     last_verified_at TEXT NOT NULL,
     discount_is_estimate INTEGER NOT NULL DEFAULT 1,
-    estimate_note TEXT
+    estimate_note TEXT,
+    discount_verified_at TEXT,
+    discount_source_url TEXT
 );
 
 CREATE TABLE IF NOT EXISTS instrument_merchants (

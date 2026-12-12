@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from clubs_discount_tracking.config import Settings
 from clubs_discount_tracking.db.connection import init_db
 from clubs_discount_tracking.db.repository import Repository
-from clubs_discount_tracking.models import RawInstrumentMerchant, RawOffer
+from clubs_discount_tracking.models import RawInstrument, RawInstrumentMerchant, RawOffer
 from clubs_discount_tracking.normalization.entity_resolver import EntityResolver
 from clubs_discount_tracking.search.engine import SearchEngine
 from clubs_discount_tracking.server.api import create_app
@@ -64,8 +64,12 @@ def _seed_test_db():
         resolver,
     )
     # Instrument acceptance is only ever created from an issuer-published list with a per-link source_url.
+    repo.upsert_verified_instruments(
+        [RawInstrument(instrument_id="behatsdaa_wallet_1", club_id="behatsdaa", discount_percent=20.0,
+                       source_url="https://issuer.example/behatsdaa/info", name_he="ארנק רשתות 20%")]
+    )
     for inst_id, url in (
-        ("behatsdaa_giftcard", "https://issuer.example/behatsdaa/chains"),
+        ("behatsdaa_wallet_1", "https://issuer.example/behatsdaa/chains"),
         ("mizrahi_executive_giftcard", "https://issuer.example/mizrahi/chains"),
     ):
         repo.upsert_instrument_merchants(
@@ -91,7 +95,8 @@ def test_compare_merchant_ranks_two_hop_above_smaller_direct_coupon():
     assert res["best_deal"]["kind"] == "multi_brand_instrument"
     assert res["best_deal"]["economics"]["estimated_savings_nis"] == 60.0
     assert res["best_deal"]["acceptance_source_url"] == "https://issuer.example/behatsdaa/chains"
-    assert res["best_deal"]["is_estimate"] is True
+    assert res["best_deal"]["is_estimate"] is False  # read from the issuer
+    assert res["best_deal"]["discount_source_url"] == "https://issuer.example/behatsdaa/info"
 
     # Check Mizrahi Tefahot 15% Executive Gift Card beats Mami 12% and Isracard 10%
     club_order = [d["club_id"] for d in res["my_wallet_deals"]]

@@ -148,8 +148,19 @@ class BehatsdaaAuthConnector(BaseAuthenticatedConnector):
         if not state or not state.get("cookies"):
             return ConnectorPayload(status=SyncStatus.AUTH_EXPIRED, error_message=f"No Behatsdaa session stored. {relogin}")
         page = HttpxPage(state)
+        from clubs_discount_tracking.connectors.behatsdaa_wallets import WALLET_PREFIX
+
+        wallet_instruments: list = []
+        wallet_merchants: dict = {}
         try:
             page.warm_up()
+            try:
+                # Wallets (real discount % + real chain lists) first: tiny, and independent of the catalog crawl budget.
+                from clubs_discount_tracking.connectors.behatsdaa_wallets import fetch_behatsdaa_wallets
+
+                wallet_instruments, wallet_merchants = fetch_behatsdaa_wallets(page)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("[%s] wallet read failed: %s", self.club_id, exc)
             try:
                 offers = self.fetch_api_offers(page, max_pages=max_pages)
             except ApiGate as gate:
@@ -166,6 +177,9 @@ class BehatsdaaAuthConnector(BaseAuthenticatedConnector):
             offers=offers or [],
             partial=bool(getattr(self, "api_partial", False)),
             scope=getattr(self, "api_scope", None),
+            instruments=wallet_instruments,
+            instrument_merchants=wallet_merchants,
+            instrument_family_prefix=WALLET_PREFIX if wallet_instruments else None,
         )
 
     def on_upsert_committed(self) -> None:
@@ -196,7 +210,15 @@ class HTZoneAuthConnector(BaseAuthenticatedConnector):
             logger.warning("[%s] voucher-zone directory fetch failed: %s", self.club_id, exc)
             self.api_instrument_merchants = {}
 
-        return crawl_htzone_catalog(page, max_pages=max_pages)
+        offers = crawl_htzone_catalog(page, max_pages=max_pages)
+        try:
+            from clubs_discount_tracking.connectors.htzone_catalog import derive_htzone_instrument_discounts
+
+            self.api_instruments = derive_htzone_instrument_discounts(offers or [])
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[%s] voucher discount derivation failed: %s", self.club_id, exc)
+            self.api_instruments = []
+        return offers
 
     def refresh_session(self, creds: dict) -> dict | None:
         """Email + password are enough to sign in over HTTP, so each sync starts from a fresh session."""

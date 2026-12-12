@@ -77,6 +77,23 @@ class RawInstrumentMerchant(BaseModel):
     source_url: str | None = None
 
 
+class RawInstrument(BaseModel):
+    """A multi-brand instrument whose discount was READ from the issuer (page/API), not hand-entered."""
+
+    instrument_id: str
+    club_id: str
+    discount_percent: float
+    # URL/API the percent was read from (required: no source -> not verified)
+    source_url: str
+    name_he: str | None = None
+    name_en: str | None = None
+    monthly_load_cap_nis: float | None = None
+    per_tx_cap_nis: float | None = None
+    channel: str | None = None
+    terms_summary: str | None = None
+    note: str = ""
+
+
 class EffectiveDealScore(BaseModel):
     eligible: bool = True
     ineligible_reason: str | None = None
@@ -120,3 +137,6 @@ class DealResult(BaseModel):
     estimate_note: str = ""
     # Multi-brand instruments only: issuer page that lists this merchant as accepting the instrument
     acceptance_source_url: str = ""
+    # Multi-brand instruments only: where the percent was read from + when (None -> hand-entered estimate)
+    discount_source_url: str = ""
+    discount_verified_at: str | None = None

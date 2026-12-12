@@ -13,6 +13,7 @@ import yaml
 from clubs_discount_tracking.models import (
     BenefitType,
     Channel,
+    RawInstrument,
     RawInstrumentMerchant,
     RawOffer,
     SyncStatus,
@@ -181,7 +182,8 @@ class Repository:
                         club_id=excluded.club_id,
                         name_he=excluded.name_he,
                         name_en=excluded.name_en,
-                        discount_percent=excluded.discount_percent,
+                        discount_percent=CASE WHEN multi_brand_instruments.discount_verified_at IS NOT NULL
+                            THEN multi_brand_instruments.discount_percent ELSE excluded.discount_percent END,
                         monthly_load_cap_nis=excluded.monthly_load_cap_nis,
                         per_tx_cap_nis=excluded.per_tx_cap_nis,
                         double_discount_allowed=excluded.double_discount_allowed,
@@ -189,8 +191,10 @@ class Repository:
                         terms_summary=excluded.terms_summary,
                         source_url=excluded.source_url,
                         last_verified_at=excluded.last_verified_at,
-                        discount_is_estimate=excluded.discount_is_estimate,
-                        estimate_note=excluded.estimate_note
+                        discount_is_estimate=CASE WHEN multi_brand_instruments.discount_verified_at IS NOT NULL
+                            THEN multi_brand_instruments.discount_is_estimate ELSE excluded.discount_is_estimate END,
+                        estimate_note=CASE WHEN multi_brand_instruments.discount_verified_at IS NOT NULL
+                            THEN multi_brand_instruments.estimate_note ELSE excluded.estimate_note END
                     """,
                     (
                         inst["id"],
@@ -434,6 +438,57 @@ class Repository:
             "deactivated": deactivated,
             "changed_offer_ids": changed_offer_ids,
         }
+
+    def upsert_verified_instruments(self, items: list[RawInstrument], family_prefix: str | None = None) -> dict[str, int]:
+        """Record discount percents read from the issuer. Creates instruments the connector discovered
+        (e.g. Behatsdaa wallets) and updates the percent of YAML-defined ones; marks them verified (not estimate)."""
+        now = utc_now_iso()
+        created = updated = 0
+        for it in items:
+            if not (it.source_url or "").strip():
+                logger.warning("instrument %s: discount without source_url ignored", it.instrument_id)
+                continue
+            exists = self.conn.execute("SELECT 1 FROM multi_brand_instruments WHERE id = ?", (it.instrument_id,)).fetchone()
+            if exists:
+                self.conn.execute(
+                    """
+                    UPDATE multi_brand_instruments SET
+                        discount_percent = ?, discount_is_estimate = 0, estimate_note = ?,
+                        discount_verified_at = ?, discount_source_url = ?, last_verified_at = ?,
+                        name_he = COALESCE(?, name_he), name_en = COALESCE(?, name_en),
+                        monthly_load_cap_nis = COALESCE(?, monthly_load_cap_nis),
+                        per_tx_cap_nis = COALESCE(?, per_tx_cap_nis),
+                        channel = COALESCE(?, channel), terms_summary = COALESCE(?, terms_summary)
+                    WHERE id = ?
+                    """,
+                    (it.discount_percent, it.note, now, it.source_url, now, it.name_he, it.name_en,
+                     it.monthly_load_cap_nis, it.per_tx_cap_nis, it.channel, it.terms_summary, it.instrument_id),
+                )
+                updated += 1
+            else:
+                self.conn.execute(
+                    """
+                    INSERT INTO multi_brand_instruments
+                        (id, club_id, name_he, name_en, discount_percent, monthly_load_cap_nis, per_tx_cap_nis,
+                         channel, terms_summary, source_url, last_verified_at,
+                         discount_is_estimate, estimate_note, discount_verified_at, discount_source_url)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
+                    """,
+                    (it.instrument_id, it.club_id, it.name_he or it.instrument_id, it.name_en or it.instrument_id,
+                     it.discount_percent, it.monthly_load_cap_nis, it.per_tx_cap_nis, it.channel or "both",
+                     it.terms_summary or "", it.source_url, now, it.note, now, it.source_url),
+                )
+                created += 1
+        retired = 0
+        if family_prefix and items:
+            keep = [i.instrument_id for i in items]
+            ph = ",".join("?" for _ in keep)
+            retired = self.conn.execute(
+                f"DELETE FROM multi_brand_instruments WHERE id LIKE ? AND id NOT IN ({ph})",
+                [family_prefix + "%", *keep],
+            ).rowcount
+        self.conn.commit()
+        return {"created": created, "updated": updated, "retired": retired}
 
     def upsert_instrument_merchants(
         self,

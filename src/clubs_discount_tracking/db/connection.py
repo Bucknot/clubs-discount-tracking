@@ -46,6 +46,10 @@ def init_db(db_path: Path | str) -> sqlite3.Connection:
         conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN discount_is_estimate INTEGER NOT NULL DEFAULT 1")
     if "estimate_note" not in inst_cols:
         conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN estimate_note TEXT")
+    if "discount_verified_at" not in inst_cols:
+        conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN discount_verified_at TEXT")
+    if "discount_source_url" not in inst_cols:
+        conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN discount_source_url TEXT")
     link_cols = {r["name"] for r in conn.execute("PRAGMA table_info(instrument_merchants)")}
     if "source_url" not in link_cols:
         conn.execute("ALTER TABLE instrument_merchants ADD COLUMN source_url TEXT")

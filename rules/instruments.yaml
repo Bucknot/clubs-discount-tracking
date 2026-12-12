@@ -243,21 +243,7 @@ instruments:
     last_verified_at: "2026-11-30"
 
   # Behatsdaa Loaded Card / Multi-Brand Vouchers
-  - id: behatsdaa_giftcard
-    club_id: behatsdaa
-    name_he: "תו קנייה / שובר רשתות בהצדעה"
-    name_en: "Behatsdaa Subsidized Retail Vouchers"
-    discount_percent: 20.0
-    monthly_load_cap_nis: 1500.0
-    double_discount_allowed: true
-    channel: both
-    terms_summary: "Subsidized retail & dining vouchers for IDF reservists & discharged soldiers (typical 18%-25% off)."
-    source_url: https://www.behatsdaa.org.il/
-    discount_is_estimate: true
-    estimate_note: "Percent is a typical/marketing figure, not read from the issuer. No published chain list is fetched for this instrument, so it has NO merchant links and is never shown as a deal."
-    last_verified_at: "2026-11-30"
-
-  # DreamCard VIP (Fox Group)
+  # behatsdaa_giftcard removed: Behatsdaa wallets (real % + real chain list) are read live by connectors/behatsdaa_wallets.py
   - id: dreamcard_vip
     club_id: dreamcard
     name_he: "דרים כארד VIP (קבוצת פוקס)"

@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 from selectolax.lexbor import LexborHTMLParser
 
 from clubs_discount_tracking.connectors.base import BaseConnector, ConnectorPayload
-from clubs_discount_tracking.models import RawInstrumentMerchant, RawOffer, SyncStatus
+from clubs_discount_tracking.models import RawInstrument, RawInstrumentMerchant, RawOffer, SyncStatus
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +83,23 @@ _MULTI_BRAND_GROUPS: tuple[dict[str, object], ...] = (
 )
 
 
+_PRICE_PAIR_RES = (
+    re.compile(r"₪\s*(\d[\d,]*(?:\.\d+)?)\s*במקום\s*₪\s*(\d[\d,]*(?:\.\d+)?)"),  # "ב ₪ 245 במקום ₪300" (price, face)
+    re.compile(r"בשווי\s*(\d[\d,]*(?:\.\d+)?)\s*₪\s*רק\s*ב-?\s*₪?\s*(\d[\d,]*(?:\.\d+)?)"),  # "בשווי 200 ₪ רק ב-159 ₪" (face, price)
+)
+
+
+def _prices_from_text(text: str) -> tuple[float | None, float | None]:
+    """(face value, price paid) as the issuer wrote them in the voucher title/description."""
+    m = _PRICE_PAIR_RES[0].search(text)
+    if m:
+        return float(m.group(2).replace(",", "")), float(m.group(1).replace(",", ""))
+    m = _PRICE_PAIR_RES[1].search(text)
+    if m:
+        return float(m.group(1).replace(",", "")), float(m.group(2).replace(",", ""))
+    return None, None
+
+
 class _CalWhiteLabelConnector(BaseConnector):
     """
     Shared Tier 2 connector for Cal's white-label Experience Store engine:
@@ -125,7 +142,11 @@ class _CalWhiteLabelConnector(BaseConnector):
                     except Exception as page_exc:
                         logger.debug("%s page %s error: %s", self.connector_id, cat_url, page_exc)
             inst_merchants = self.extract_multi_brand_merchants(offers, self.club_id)
-            return ConnectorPayload(offers=offers, instrument_merchants=inst_merchants)
+            return ConnectorPayload(
+                offers=offers,
+                instrument_merchants=inst_merchants,
+                instruments=self.derive_voucher_discounts(offers, self.club_id),
+            )
         except Exception as exc:
             logger.error("%s connector failed: %s", self.connector_id, exc)
             return ConnectorPayload(status=SyncStatus.ERROR, error_message=str(exc))
@@ -164,6 +185,45 @@ class _CalWhiteLabelConnector(BaseConnector):
                     )
             if links:
                 out[inst_id] = list(links.values())
+        return out
+
+    @staticmethod
+    def derive_voucher_discounts(offers: list[RawOffer], club_id: str) -> list[RawInstrument]:
+        """Real voucher discounts: price paid vs face value as listed on the issuer's store page.
+
+        A group can have several vouchers (different face values / conditions); the best one is the headline
+        percent and every listed option is spelled out in the note."""
+        out: list[RawInstrument] = []
+        for group in _MULTI_BRAND_GROUPS:
+            options: list[tuple[float, float, float, str]] = []
+            for o in offers:
+                text = f"{o.title} {o.description}".lower()
+                if not any(p in text for p in group["patterns"]) or not o.source_url:
+                    continue
+                face, price = o.original_price_nis, o.club_price_nis
+                if not face or not price:
+                    face, price = _prices_from_text(f"{o.title} {o.description}")
+                if not face or not price or not (0 < price < face):
+                    continue
+                options.append((round((1 - price / face) * 100, 1), face, price, o.source_url))
+            if not options:
+                continue
+            options.sort(reverse=True)
+            best = options[0]
+            seen: list[str] = []
+            for pct, face, price, _ in options:
+                label = f"{pct:g}% (₪{price:g} for ₪{face:g})"
+                if label not in seen:
+                    seen.append(label)
+            out.append(
+                RawInstrument(
+                    instrument_id=f"{club_id}_{group['suffix']}",
+                    club_id=club_id,
+                    discount_percent=best[0],
+                    source_url=best[3],
+                    note="Read from the store listing(s): " + "; ".join(seen) + ". Some vouchers need a minimum monthly card spend.",
+                )
+            )
         return out
 
     @staticmethod

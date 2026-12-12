@@ -73,6 +73,8 @@ class RawInstrumentMerchant(BaseModel):
     cities: list[str] = Field(default_factory=list)
     search_words: list[str] = Field(default_factory=list)
     branch_count: int | None = None
+    # URL of the issuer's own published list/page that names this merchant. Links without it are discarded.
+    source_url: str | None = None
 
 
 class EffectiveDealScore(BaseModel):
@@ -113,3 +115,8 @@ class DealResult(BaseModel):
     in_user_wallet: bool = True
     economics: EffectiveDealScore
     search_score: float = 0.0
+    # Multi-brand instruments only: discount_percent is an estimate (not read live from the issuer)
+    is_estimate: bool = False
+    estimate_note: str = ""
+    # Multi-brand instruments only: issuer page that lists this merchant as accepting the instrument
+    acceptance_source_url: str = ""

@@ -53,7 +53,9 @@ CREATE TABLE IF NOT EXISTS multi_brand_instruments (
     channel TEXT DEFAULT 'both',
     terms_summary TEXT,
     source_url TEXT,
-    last_verified_at TEXT NOT NULL
+    last_verified_at TEXT NOT NULL,
+    discount_is_estimate INTEGER NOT NULL DEFAULT 1,
+    estimate_note TEXT
 );
 
 CREATE TABLE IF NOT EXISTS instrument_merchants (
@@ -65,6 +67,8 @@ CREATE TABLE IF NOT EXISTS instrument_merchants (
     cities_json TEXT,
     branch_count INTEGER,
     last_seen_at TEXT NOT NULL,
+    -- Acceptance is only 'confirmed' when the issuer's own published list/page is recorded here.
+    source_url TEXT,
     PRIMARY KEY (instrument_id, merchant_id)
 );
 

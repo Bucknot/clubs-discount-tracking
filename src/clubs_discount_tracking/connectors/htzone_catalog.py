@@ -268,7 +268,9 @@ def crawl_htzone_catalog(page, *, max_pages: int = 25) -> list[RawOffer]:
     return offers
 
 
-def parse_voucher_zone_page(html_text: str, instrument_id: str) -> list[RawInstrumentMerchant]:
+def parse_voucher_zone_page(
+    html_text: str, instrument_id: str, source_url: str | None = None
+) -> list[RawInstrumentMerchant]:
     """Parse participating business cards from an HTZone `/voucher-zone/<id>` SSR page."""
     tree = LexborHTMLParser(html_text)
     results: list[RawInstrumentMerchant] = []
@@ -302,6 +304,7 @@ def parse_voucher_zone_page(html_text: str, instrument_id: str) -> list[RawInstr
                 website_url=website_url,
                 limitations=terms[:300],
                 is_online=is_online,
+                source_url=source_url,
             )
         )
     return results
@@ -322,7 +325,7 @@ def fetch_htzone_voucher_zones(timeout: float = 20.0) -> dict[str, list[RawInstr
                 if resp.status_code != 200:
                     logger.warning("[htzone] voucher-zone/%d returned HTTP %d", vz_id, resp.status_code)
                     continue
-                items = parse_voucher_zone_page(resp.text, instrument_id)
+                items = parse_voucher_zone_page(resp.text, instrument_id, source_url=url)
                 if items:
                     out[instrument_id] = items
                     logger.info("[htzone] voucher-zone/%d (%s): %d merchants", vz_id, instrument_id, len(items))

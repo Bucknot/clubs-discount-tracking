@@ -151,7 +151,14 @@ class SearchEngine:
             in_user_wallet=in_wallet,
         )
         lim = row["limitations"] or ""
+        is_est = bool(row["discount_is_estimate"])
+        est_note = (row["estimate_note"] or "") if is_est else ""
+        if is_est and not est_note:
+            est_note = "Discount percent is an estimate, not read live from the issuer."
+        link_src = (row["link_source_url"] or "").strip()
         terms = " | ".join(p for p in (row["terms_summary"] or "", lim, row["online_limitations"] or "") if p)
+        if is_est:
+            terms = f"[ESTIMATE - percent not verified] {terms}"
         return DealResult(
             kind="multi_brand_instrument",
             id=f"inst::{row['instrument_id']}::{row['merchant_id']}",
@@ -169,12 +176,15 @@ class SearchEngine:
             double_discount_allowed=dbl,
             cities=cities[:20],
             terms_summary=terms[:400],
-            source_url=row["source_url"] or "",
+            source_url=link_src or row["source_url"] or "",
             last_seen_at=row["last_seen_at"],
             is_stale=stale,
             in_user_wallet=in_wallet,
             economics=econ,
             search_score=round(search_score, 4),
+            is_estimate=is_est,
+            estimate_note=est_note,
+            acceptance_source_url=link_src,
         )
 
     def _fetch_merchant_deals(
@@ -226,7 +236,8 @@ class SearchEngine:
                        i.club_id, i.name_he AS inst_name_he, i.name_en AS inst_name_en,
                        i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                        i.double_discount_allowed, i.channel AS inst_channel,
-                       i.terms_summary, i.source_url,
+                       i.terms_summary, i.source_url, im.source_url AS link_source_url,
+                       i.discount_is_estimate, i.estimate_note,
                        c.name_en AS club_name_en, c.name_he AS club_name_he,
                        m.canonical_name_he, m.canonical_name_en
                 FROM instrument_merchants im
@@ -234,6 +245,7 @@ class SearchEngine:
                 JOIN clubs c ON c.id = i.club_id
                 JOIN merchants m ON m.id = im.merchant_id
                 WHERE im.merchant_id IN ({placeholders})
+                  AND im.source_url IS NOT NULL AND TRIM(im.source_url) != ''
                 """,
                 merchant_ids,
             ).fetchall()
@@ -314,35 +326,8 @@ class SearchEngine:
             include_giftcards=True,
         )
 
-        # Prefer verified scraped direct_offers or verified scraped multi-brand instruments
-        # over generic hardcoded multi-brand instrument guesses for the SAME club.
-        _ESTIMATED_INSTRUMENTS = {
-            "behatsdaa_giftcard",
-            "htzone_giftcard",
-            "fibi_beyond_swish",
-            "poalim_wonder_card",
-            "leumi_goodys_vouchers",
-            "mizrahi_executive_giftcard",
-        }
-        verified_clubs = {
-            d.club_id
-            for d in deals
-            if d.kind == "direct_offer"
-            or (
-                d.kind in ("two_hop_instrument", "multi_brand_instrument")
-                and not any(d.id.startswith(f"inst::{iid}::") for iid in _ESTIMATED_INSTRUMENTS)
-            )
-        }
-        if verified_clubs:
-            deals = [
-                d
-                for d in deals
-                if not (
-                    d.kind in ("two_hop_instrument", "multi_brand_instrument")
-                    and d.club_id in verified_clubs
-                    and any(d.id.startswith(f"inst::{iid}::") for iid in _ESTIMATED_INSTRUMENTS)
-                )
-            ]
+        # Defense in depth: an instrument is never a deal without confirmed acceptance (issuer-published link).
+        deals = [d for d in deals if d.kind != "multi_brand_instrument" or d.acceptance_source_url]
 
         used_fallback = False
         # Fallback to strict lexical-verified search if merchant wasn't in canonical table yet.
@@ -366,6 +351,7 @@ class SearchEngine:
                 deals = strict_fallback
             else:
                 deals = fallback
+            deals = [d for d in deals if d.kind != "multi_brand_instrument" or d.acceptance_source_url]
         else:
             deals.sort(key=lambda d: (d.economics.eligible, d.economics.rank_score), reverse=True)
 
@@ -695,7 +681,8 @@ class SearchEngine:
                    i.club_id, i.name_he AS inst_name_he, i.name_en AS inst_name_en,
                    i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                    i.double_discount_allowed, i.channel AS inst_channel,
-                   i.terms_summary, i.source_url,
+                   i.terms_summary, i.source_url, im.source_url AS link_source_url,
+                       i.discount_is_estimate, i.estimate_note,
                    c.name_en AS club_name_en, c.name_he AS club_name_he,
                    m.canonical_name_he, m.canonical_name_en, m.primary_category
             FROM instrument_merchants im
@@ -703,6 +690,7 @@ class SearchEngine:
             JOIN clubs c ON c.id = i.club_id
             JOIN merchants m ON m.id = im.merchant_id
             WHERE im.cities_json IS NOT NULL
+              AND im.source_url IS NOT NULL AND TRIM(im.source_url) != ''
             """
         ).fetchall()
         for r in inst_rows:
@@ -732,7 +720,8 @@ class SearchEngine:
                 SELECT im.*, i.club_id, i.name_he AS inst_name_he, i.name_en AS inst_name_en,
                        i.discount_percent, i.monthly_load_cap_nis, i.per_tx_cap_nis,
                        i.double_discount_allowed, i.channel AS inst_channel,
-                       i.terms_summary, i.source_url,
+                       i.terms_summary, i.source_url AS instrument_source_url,
+                       i.discount_is_estimate, i.estimate_note,
                        c.name_en AS club_name_en, c.name_he AS club_name_he,
                        m.canonical_name_he, m.canonical_name_en, m.website_domain
                 FROM instrument_merchants im
@@ -740,6 +729,7 @@ class SearchEngine:
                 JOIN clubs c ON c.id = i.club_id
                 JOIN merchants m ON m.id = im.merchant_id
                 WHERE im.instrument_id = ? AND im.merchant_id = ?
+                  AND im.source_url IS NOT NULL AND TRIM(im.source_url) != ''
                 """,
                 (inst_id, merch_id),
             ).fetchone()
@@ -780,7 +770,7 @@ class SearchEngine:
                     """
                     SELECT COUNT(*) FROM instrument_merchants im
                     JOIN multi_brand_instruments i ON i.id = im.instrument_id
-                    WHERE i.club_id = ?
+                    WHERE i.club_id = ? AND im.source_url IS NOT NULL AND TRIM(im.source_url) != ''
                     """,
                     (cid,),
                 ).fetchone()[0]
@@ -808,7 +798,9 @@ class SearchEngine:
                 )
         total_offers = self.conn.execute("SELECT COUNT(*) FROM offers WHERE is_active = 1").fetchone()[0]
         total_merchants = self.conn.execute("SELECT COUNT(*) FROM merchants").fetchone()[0]
-        total_inst_links = self.conn.execute("SELECT COUNT(*) FROM instrument_merchants").fetchone()[0]
+        total_inst_links = self.conn.execute(
+            "SELECT COUNT(*) FROM instrument_merchants WHERE source_url IS NOT NULL AND TRIM(source_url) != ''"
+        ).fetchone()[0]
         total_embedded = self.conn.execute("SELECT COUNT(*) FROM offers_vec").fetchone()[0]
         return {
             "summary": {

@@ -429,6 +429,8 @@ def test_htzone_voucher_zone_parser_and_merchant_cleanup():
     assert len(items) == 2
     nimrod = items[0]
     assert nimrod.instrument_id == "htzone_all"
+    assert nimrod.source_url is None  # only set when the caller passes the page URL
+    assert parse_voucher_zone_page(vz_html, "htzone_all", source_url="https://www.htzone.co.il/voucher-zone/10")[0].source_url == "https://www.htzone.co.il/voucher-zone/10"
     assert nimrod.raw_merchant_name == "נעלי נמרוד"
     assert nimrod.website_url == "https://www.nimrod.co.il/"
     assert nimrod.is_online is False
@@ -480,11 +482,8 @@ def test_cal_diners_multi_brand_voucher_expansion():
         ),
     ]
     inst = CalStoreConnector.extract_multi_brand_merchants(offers, "cal")
-    assert set(inst.keys()) == {"cal_dreamcard", "cal_golf_group", "cal_nv_giftcard"}
-    dream_names = {m.raw_merchant_name for m in inst["cal_dreamcard"]}
-    assert {"פוקס", "מנגו", "שילב", "ללין"}.issubset(dream_names)
-    assert "טרמינל איקס" not in dream_names
-    golf_names = {m.raw_merchant_name for m in inst["cal_golf_group"]}
-    assert {"גולף", "גולף אנד קו", "כיתן", "סבון של פעם"}.issubset(golf_names)
-    nv_names = {m.raw_merchant_name for m in inst["cal_nv_giftcard"]}
-    assert nv_names == {"ורדינון", "נעמן", "הום סטייל", "בוניטה דה מאס", "אפרודיטה", "מגנוליה"}
+    # DREAM CARD / GOLF vouchers do not name their chains in text (only as an image) -> no links, never guessed.
+    assert set(inst.keys()) == {"cal_nv_giftcard"}
+    nv = inst["cal_nv_giftcard"]
+    assert {m.raw_merchant_name for m in nv} == {"ורדינון", "נעמן", "הום סטייל", "בוניטה דה מאס", "אפרודיטה", "מגנוליה"}
+    assert {m.source_url for m in nv} == {"https://www.cal-store.co.il/product.php?pid=3"}

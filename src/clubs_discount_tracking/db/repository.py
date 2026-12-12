@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import hashlib
 import json
 import sqlite3
@@ -48,6 +50,9 @@ def compute_content_hash(
         ]
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:32]
+
+
+logger = logging.getLogger(__name__)
 
 
 class Repository:
@@ -169,8 +174,9 @@ class Repository:
                     """
                     INSERT INTO multi_brand_instruments
                         (id, club_id, name_he, name_en, discount_percent, monthly_load_cap_nis, per_tx_cap_nis,
-                         double_discount_allowed, channel, terms_summary, source_url, last_verified_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         double_discount_allowed, channel, terms_summary, source_url, last_verified_at,
+                         discount_is_estimate, estimate_note)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         club_id=excluded.club_id,
                         name_he=excluded.name_he,
@@ -182,7 +188,9 @@ class Repository:
                         channel=excluded.channel,
                         terms_summary=excluded.terms_summary,
                         source_url=excluded.source_url,
-                        last_verified_at=excluded.last_verified_at
+                        last_verified_at=excluded.last_verified_at,
+                        discount_is_estimate=excluded.discount_is_estimate,
+                        estimate_note=excluded.estimate_note
                     """,
                     (
                         inst["id"],
@@ -197,26 +205,15 @@ class Repository:
                         inst.get("terms_summary", ""),
                         inst.get("source_url", ""),
                         inst.get("last_verified_at", now),
+                        int(bool(inst.get("discount_is_estimate", True))),
+                        inst.get("estimate_note", ""),
                     ),
                 )
-                # Static seed merchants for curated instruments (e.g. Mizrahi Executive GiftCard, DreamCard)
-                for m_name in inst.get("seed_merchants", []):
-                    mid = resolver.resolve_or_create(m_name, source="curated_instrument")
-                    if mid:
-                        self.conn.execute(
-                            """
-                            INSERT OR REPLACE INTO instrument_merchants
-                                (instrument_id, merchant_id, limitations, is_online, last_seen_at)
-                            VALUES (?, ?, ?, ?, ?)
-                            """,
-                            (
-                                inst["id"],
-                                mid,
-                                inst.get("terms_summary", ""),
-                                int(inst.get("channel", "both") != "in_store"),
-                                now,
-                            ),
-                        )
+                # NOTE: instrument->merchant links are NEVER created from YAML. A link means "the issuer's own
+                # published chain list names this merchant" and must come from a connector with a per-link
+                # source_url (see upsert_instrument_merchants). Legacy seed_merchants are ignored.
+                if inst.get("seed_merchants"):
+                    logger.warning("instrument %s: ignoring unsourced seed_merchants (not allowed)", inst["id"])
                 counts["instruments"] += 1
 
         standing_file = rules_dir / "standing_discounts.yaml"
@@ -446,7 +443,11 @@ class Repository:
     ) -> int:
         now = utc_now_iso()
         seen_merchants: set[str] = set()
+        skipped_unsourced = 0
         for item in items:
+            if not (item.source_url or "").strip():
+                skipped_unsourced += 1
+                continue
             mid = resolver.resolve_or_create(
                 item.raw_merchant_name,
                 website_url=item.website_url,
@@ -462,15 +463,16 @@ class Repository:
             self.conn.execute(
                 """
                 INSERT INTO instrument_merchants
-                    (instrument_id, merchant_id, limitations, is_online, online_limitations, cities_json, branch_count, last_seen_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (instrument_id, merchant_id, limitations, is_online, online_limitations, cities_json, branch_count, last_seen_at, source_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(instrument_id, merchant_id) DO UPDATE SET
                     limitations=excluded.limitations,
                     is_online=excluded.is_online,
                     online_limitations=excluded.online_limitations,
                     cities_json=COALESCE(excluded.cities_json, instrument_merchants.cities_json),
                     branch_count=COALESCE(excluded.branch_count, instrument_merchants.branch_count),
-                    last_seen_at=excluded.last_seen_at
+                    last_seen_at=excluded.last_seen_at,
+                    source_url=excluded.source_url
                 """,
                 (
                     instrument_id,
@@ -481,7 +483,17 @@ class Repository:
                     cities_json,
                     item.branch_count,
                     now,
+                    item.source_url.strip(),
                 ),
+            )
+        if skipped_unsourced:
+            logger.warning("instrument %s: skipped %d links without source_url", instrument_id, skipped_unsourced)
+        if seen_merchants:
+            # The issuer list is the source of truth: drop links the issuer no longer (or never) published.
+            ph = ",".join("?" for _ in seen_merchants)
+            self.conn.execute(
+                f"DELETE FROM instrument_merchants WHERE instrument_id = ? AND merchant_id NOT IN ({ph})",
+                [instrument_id, *seen_merchants],
             )
         self.conn.commit()
         return len(seen_merchants)

@@ -114,8 +114,9 @@ def test_e2e_stdio_mcp_subprocess(tmp_path: Path):
         cmp_resp = recv()
         payload_text = cmp_resp["result"]["content"][0]["text"]
         cmp_data = json.loads(payload_text)
-        assert cmp_data["best_deal"]["club_id"] == "behatsdaa"
-        assert cmp_data["best_deal"]["economics"]["estimated_savings_nis"] == 60.0
+        # Fresh DB without any synced issuer list: no instrument may be offered for Fox (no guessed links).
+        assert cmp_data["best_deal"] is None
+        assert cmp_data["total_wallet_deals"] == 0
         assert "debug_trace" in cmp_data
         assert cmp_data["debug_trace"]["total_ms"] >= 0
 
@@ -131,7 +132,8 @@ def test_e2e_stdio_mcp_subprocess(tmp_path: Path):
         diag_resp = recv()
         diag_data = json.loads(diag_resp["result"]["content"][0]["text"])
         assert diag_data["runtime"]["process_rss_mb"] > 0
-        assert diag_data["catalog_summary"]["two_hop_instrument_links"] > 0
+        # Fresh DB, no sync yet: instrument links exist only when an issuer list was fetched (never from rules).
+        assert diag_data["catalog_summary"]["two_hop_instrument_links"] == 0
     finally:
         proc.stdin.close()
         proc.terminate()
@@ -197,7 +199,7 @@ def test_e2e_live_http_server_metrics_and_idle_exit(tmp_path: Path):
         r_cmp = httpx.get(f"{base}/v1/compare", params={"merchant": "Castro", "amount": 200, "debug": "true"}, headers=hdr, timeout=3.0)
         assert r_cmp.status_code == 200
         cmp_body = r_cmp.json()
-        assert cmp_body["best_deal"]["club_id"] == "behatsdaa"
+        assert cmp_body["best_deal"] is None  # no issuer list synced -> no guessed gift-card deal
         assert cmp_body["debug_trace"]["candidate_merchants"][0]["merchant_id"] == "castro"
 
         # Diagnostics JSON

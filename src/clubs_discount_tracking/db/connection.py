@@ -41,5 +41,15 @@ def init_db(db_path: Path | str) -> sqlite3.Connection:
         conn.execute("ALTER TABLE sync_runs ADD COLUMN duration_ms INTEGER DEFAULT 0")
     if "diagnostics_json" not in cols:
         conn.execute("ALTER TABLE sync_runs ADD COLUMN diagnostics_json TEXT")
+    inst_cols = {r["name"] for r in conn.execute("PRAGMA table_info(multi_brand_instruments)")}
+    if "discount_is_estimate" not in inst_cols:
+        conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN discount_is_estimate INTEGER NOT NULL DEFAULT 1")
+    if "estimate_note" not in inst_cols:
+        conn.execute("ALTER TABLE multi_brand_instruments ADD COLUMN estimate_note TEXT")
+    link_cols = {r["name"] for r in conn.execute("PRAGMA table_info(instrument_merchants)")}
+    if "source_url" not in link_cols:
+        conn.execute("ALTER TABLE instrument_merchants ADD COLUMN source_url TEXT")
+    # Links without a per-link issuer source are unverified guesses (e.g. old category/seed based links): purge.
+    conn.execute("DELETE FROM instrument_merchants WHERE source_url IS NULL OR TRIM(source_url) = ''")
     conn.commit()
     return conn

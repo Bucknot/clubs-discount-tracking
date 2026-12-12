@@ -13,7 +13,7 @@ from clubs_discount_tracking.models import RawInstrumentMerchant, RawOffer, Sync
 logger = logging.getLogger(__name__)
 
 # Multi-brand group vouchers sold on cal-store.co.il & diners-store.co.il -> participating chains
-# Only emitted when the corresponding voucher is actively present in the live scraped catalog.
+# Names are only a vocabulary; a link is emitted only when the voucher's own published text names the brand.
 _MULTI_BRAND_GROUPS: tuple[dict[str, object], ...] = (
     {
         "suffix": "golf_group",
@@ -135,23 +135,35 @@ class _CalWhiteLabelConnector(BaseConnector):
         offers: list[RawOffer],
         club_id: str,
     ) -> dict[str, list[RawInstrumentMerchant]]:
-        """Expand active multi-brand group vouchers (GOLF, DREAM CARD, NV, PowerGift) into two-hop links."""
+        """Expand multi-brand group vouchers (NV, ...) into instrument->merchant links.
+
+        A link is emitted ONLY when the brand is named in the text the issuer published for that very
+        voucher (title/description/terms), and carries that voucher's URL as source_url. The brand lists in
+        _MULTI_BRAND_GROUPS are just a vocabulary of names to look for - never a source of acceptance.
+        Vouchers whose chain list is only shown as an image on the card page produce no links.
+        """
         out: dict[str, list[RawInstrumentMerchant]] = {}
-        haystacks = [f"{o.title} {o.description}".lower() for o in offers]
         for group in _MULTI_BRAND_GROUPS:
             patterns = group["patterns"]
-            if not any(any(p in h for p in patterns) for h in haystacks):
-                continue
             inst_id = f"{club_id}_{group['suffix']}"
-            out[inst_id] = [
-                RawInstrumentMerchant(
-                    instrument_id=inst_id,
-                    raw_merchant_name=str(brand),
-                    limitations=str(group["limitations"]),
-                    is_online=bool(group["is_online"]),
-                )
-                for brand in group["merchants"]  # type: ignore[union-attr]
-            ]
+            links: dict[str, RawInstrumentMerchant] = {}
+            for o in offers:
+                text = f"{o.title} {o.description} {o.terms_raw or ''}".lower()
+                if not any(p in text for p in patterns) or not o.source_url:
+                    continue
+                for brand in group["merchants"]:  # type: ignore[union-attr]
+                    brand = str(brand)
+                    if brand in links or brand.lower() not in text:
+                        continue
+                    links[brand] = RawInstrumentMerchant(
+                        instrument_id=inst_id,
+                        raw_merchant_name=brand,
+                        limitations=str(group["limitations"]),
+                        is_online=bool(group["is_online"]),
+                        source_url=o.source_url,
+                    )
+            if links:
+                out[inst_id] = list(links.values())
         return out
 
     @staticmethod

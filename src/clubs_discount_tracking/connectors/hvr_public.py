@@ -92,6 +92,7 @@ class HvrPublicConnector(BaseConnector):
             results.append(
                 RawInstrumentMerchant(
                     instrument_id="hvr_teamim_blue",
+                    source_url=HVR_TEAMIM_URL,
                     raw_merchant_name=entry["name"],
                     website_url=entry["website"],
                     category=entry["category"] or "dining",
@@ -123,6 +124,7 @@ class HvrPublicConnector(BaseConnector):
             results.append(
                 RawInstrumentMerchant(
                     instrument_id="hvr_giftcard_yellow",
+                    source_url=HVR_GIFTCARD_URL,
                     raw_merchant_name=name,
                     website_url=(item.get("website") or "").strip() or None,
                     category=(item.get("company_category") or "").strip() or None,

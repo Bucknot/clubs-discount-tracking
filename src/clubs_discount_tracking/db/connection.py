@@ -55,5 +55,8 @@ def init_db(db_path: Path | str) -> sqlite3.Connection:
         conn.execute("ALTER TABLE instrument_merchants ADD COLUMN source_url TEXT")
     # Links without a per-link issuer source are unverified guesses (e.g. old category/seed based links): purge.
     conn.execute("DELETE FROM instrument_merchants WHERE source_url IS NULL OR TRIM(source_url) = ''")
+    prof_cols = {r["name"] for r in conn.execute("PRAGMA table_info(user_profiles)")}
+    if prof_cols and "settings_json" not in prof_cols:
+        conn.execute("ALTER TABLE user_profiles ADD COLUMN settings_json TEXT")
     conn.commit()
     return conn

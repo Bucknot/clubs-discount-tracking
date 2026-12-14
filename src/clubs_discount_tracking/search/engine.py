@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import logging
 import sqlite3
 import threading
@@ -49,6 +50,28 @@ def _build_fts_queries(raw_query: str) -> tuple[str, str]:
     return and_q, or_q
 
 
+PLUS_EXCLUSIVE_MARK = "בלעדי לחברות מאמי plus"
+_MAMI_PLUS_TEXT_RE = re.compile(r"בלעדי\s+(?:ל|לחברות\s+|ללקוחות\s+|למנויות\s+)?מאמי\s*(?:plus|פלוס)", re.IGNORECASE)
+
+
+def is_mami_plus_exclusive(club_id: str | None, external_id: str | None, title: str | None, terms: str | None, description: str | None = None) -> bool:
+    """A Mami offer that only Mami Plus members can use.
+
+    Mami Money accrual offers (external_id 'accrual::...') are for Mami Card holders and are never treated as
+    Plus-exclusive, even though their terms cite the Mami Plus / Mami Card regulations.
+    """
+    if (club_id or "") != "mami":
+        return False
+    if (external_id or "").startswith("accrual::"):
+        return False
+    text = " ".join(x for x in (title, terms, description) if x)
+    return PLUS_EXCLUSIVE_MARK in text or bool(_MAMI_PLUS_TEXT_RE.search(text))
+
+
+def is_mami_card_accrual(club_id: str | None, external_id: str | None) -> bool:
+    return (club_id or "") == "mami" and (external_id or "").startswith("accrual::")
+
+
 class SearchEngine:
     def __init__(
         self,
@@ -71,6 +94,21 @@ class SearchEngine:
             return {c.strip().lower() for c in clubs if c.strip()}
         profile = self.repo.get_wallet_profile("default")
         return {c.lower() for c in profile.get("club_ids", [])}
+
+    def _mami_settings(self) -> dict[str, Any]:
+        """Household Mami settings from the saved wallet: tier ('regular' | 'plus') and whether a Mami Card is held."""
+        profile = self.repo.get_wallet_profile("default")
+        settings = profile.get("settings") or {}
+        tier = str(settings.get("mami_tier") or "regular").lower()
+        return {"mami_tier": "plus" if tier == "plus" else "regular", "mami_card": bool(settings.get("mami_card", True))}
+
+    def _hide_plus(self) -> bool:
+        return self._mami_settings()["mami_tier"] != "plus"
+
+    def _drop_plus_exclusive(self, deals: list[DealResult]) -> list[DealResult]:
+        if not self._hide_plus():
+            return deals
+        return [d for d in deals if not d.mami_plus_exclusive]
 
     def _offer_row_to_deal(
         self,
@@ -125,6 +163,10 @@ class SearchEngine:
             in_user_wallet=in_wallet,
             economics=econ,
             search_score=round(search_score, 4),
+            mami_plus_exclusive=is_mami_plus_exclusive(
+                row["club_id"], row["external_id"], row["title"], row["terms_raw"], row["description"]
+            ),
+            requires_mami_card=is_mami_card_accrual(row["club_id"], row["external_id"]),
         )
 
     def _instrument_row_to_deal(
@@ -195,6 +237,98 @@ class SearchEngine:
             discount_source_url=(row["discount_source_url"] or "") if verified_at else "",
             discount_verified_at=verified_at,
         )
+
+    def _mami_card_recommendation(
+        self,
+        my_deals: list[DealResult],
+        purchase_amount_nis: float | None,
+        settings: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Recommend paying with the Mami Card when the merchant accrues Mami Money.
+
+        The accrual is stacked on top of the best non-Plus Mami discount / price deal that allows combining
+        (a deal whose terms say 'ללא כפל' is not stacked). Plus-exclusive offers are already removed for a
+        regular-tier wallet before this runs.
+        """
+        if not settings.get("mami_card", True):
+            return None
+        accruals = [d for d in my_deals if d.requires_mami_card and d.discount_percent]
+        if not accruals:
+            return None
+        acc = max(accruals, key=lambda d: d.discount_percent or 0.0)
+        pct = float(acc.discount_percent or 0.0)
+
+        candidates = [
+            d
+            for d in my_deals
+            if d.club_id == "mami"
+            and not d.requires_mami_card
+            and not d.mami_plus_exclusive
+            and d.economics.eligible
+            and (d.economics.effective_discount_percent or 0.0) > 0
+            and not d.id.startswith("standing")
+        ]
+        base = max(candidates, key=lambda d: d.economics.effective_discount_percent, default=None)
+        base_blocks_stack = False
+        if base is not None:
+            base_blocks_stack = base.double_discount_allowed is False and not re.search(
+                r"ללא כפל קופונים|ללא כפל מבצעים|ללא כפל הנחות", base.terms_summary or ""
+            ) or (
+                base.double_discount_allowed is False
+                and bool(re.search(r"לא כולל צבירה|ללא צבירה|לא ניתן לשלב.*צביר", base.terms_summary or ""))
+            )
+        # 'ללא כפל קופונים' restricts coupons, not card accrual: Mami lists the accrual on the same campaign card.
+        stacked = base is not None and not base_blocks_stack
+        base_pct = float(base.economics.effective_discount_percent) if (stacked and base is not None) else 0.0
+
+        combined_pct = round(100.0 - (100.0 - base_pct) * (1.0 - pct / 100.0), 2)
+        caveat = None
+        for d in [acc] + ([base] if base is not None else []):
+            if "תהליך הטמעה" in (d.terms_summary or ""):
+                caveat = "מנגנון התגמול במותג זה נמצא בתהליך הטמעה ויהיה זמין בהמשך (לפי עמוד ההטבה במאמי) - ייתכן שהצבירה עדיין לא פעילה."
+                break
+
+        out: dict[str, Any] = {
+            "pay_with": "Mami Card",
+            "recommend": True,
+            "accrual_percent": pct,
+            "accrual_benefit_id": acc.id,
+            "accrual_source_url": acc.source_url,
+            "stacked_with_discount": None,
+            "combined_effective_percent": combined_pct,
+            "estimated_accrual_nis": None,
+            "estimated_total_benefit_nis": None,
+            "caveat": caveat,
+        }
+        if stacked and base is not None:
+            out["stacked_with_discount"] = {
+                "benefit_id": base.id,
+                "title": base.title,
+                "effective_discount_percent": round(base_pct, 2),
+                "double_discount_allowed": base.double_discount_allowed,
+                "source_url": base.source_url,
+            }
+        elif base is not None:
+            out["not_stacked_reason"] = f"'{base.title}' does not allow combining with other benefits"
+
+        if purchase_amount_nis is not None and purchase_amount_nis > 0:
+            paid = purchase_amount_nis * (1.0 - base_pct / 100.0)
+            accrual_nis = round(paid * pct / 100.0, 2)
+            out["estimated_accrual_nis"] = accrual_nis
+            out["estimated_total_benefit_nis"] = round(purchase_amount_nis - paid + accrual_nis, 2)
+            out["purchase_amount_nis"] = purchase_amount_nis
+
+        merchant = acc.merchant_name_he or acc.merchant_name_en or ""
+        msg = f"כדאי לשלם עם כרטיס Mami Card: צבירה של {pct:g}% Mami Money ב-{merchant}."
+        if stacked and base is not None:
+            msg += f" משתלב עם '{base.title}' ({base_pct:g}%); הטבה אפקטיבית משולבת כ-{combined_pct:g}%."
+        if out["estimated_accrual_nis"] is not None:
+            msg += f" צבירה משוערת: {out['estimated_accrual_nis']:g} ₪ (סה\"כ הטבה כ-{out['estimated_total_benefit_nis']:g} ₪)."
+        msg += " הצבירה היא Mami Money למימוש בחנות מאמי, לא הנחה מיידית בקופה."
+        if caveat:
+            msg += " " + caveat
+        out["message_he"] = msg
+        return out
 
     def _fetch_merchant_deals(
         self,
@@ -273,7 +407,7 @@ class SearchEngine:
                     )
                 )
 
-        return deals
+        return self._drop_plus_exclusive(deals)
 
     # ------------------------------------------------------------------
     # Public API / MCP Queries
@@ -393,11 +527,16 @@ class SearchEngine:
         )
 
         capped = max(1, min(limit, 100))
+        mami_settings = self._mami_settings()
+        card_rec = self._mami_card_recommendation(my_deals, purchase_amount_nis, mami_settings)
         result: dict[str, Any] = {
             "query": merchant_query,
             "purchase_amount_nis": purchase_amount_nis,
             "channel": channel,
             "wallet_clubs": sorted(wallet),
+            "mami_tier": mami_settings["mami_tier"],
+            "mami_card": mami_settings["mami_card"],
+            "mami_card_recommendation": card_rec,
             "resolved_merchants": resolved_merchants,
             "best_deal": my_deals[0].model_dump() if my_deals else None,
             "total_wallet_deals": len(my_deals),
@@ -606,7 +745,7 @@ class SearchEngine:
             ),
             reverse=True,
         )
-        final = results[:limit]
+        final = self._drop_plus_exclusive(results)[:limit]
         total_ms = (time.perf_counter() - t0) * 1000.0
         metrics.inc("cdt_queries_total", op="search_benefits")
         metrics.observe_latency("search_benefits", total_ms)
@@ -712,7 +851,7 @@ class SearchEngine:
             deals.append(self._instrument_row_to_deal(r, purchase_amount_nis=None, wallet=wallet, search_score=1.0))
 
         deals.sort(key=lambda d: (d.in_user_wallet, d.economics.rank_score), reverse=True)
-        return deals[:limit]
+        return self._drop_plus_exclusive(deals)[:limit]
 
     def get_benefit_details(self, benefit_id: str) -> dict[str, Any] | None:
         with self._db_lock:

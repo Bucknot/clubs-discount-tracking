@@ -56,6 +56,23 @@ def compute_content_hash(
 logger = logging.getLogger(__name__)
 
 
+DEFAULT_WALLET_SETTINGS: dict[str, Any] = {"mami_tier": "regular", "mami_card": True}
+
+
+def _merge_wallet_settings(raw: str | None) -> dict[str, Any]:
+    out = dict(DEFAULT_WALLET_SETTINGS)
+    if raw:
+        try:
+            data = json.loads(raw)
+            if isinstance(data, dict):
+                out.update({k: v for k, v in data.items() if v is not None})
+        except ValueError:
+            pass
+    out["mami_tier"] = "plus" if str(out.get("mami_tier", "regular")).lower() == "plus" else "regular"
+    out["mami_card"] = bool(out.get("mami_card", True))
+    return out
+
+
 class Repository:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -666,26 +683,36 @@ class Repository:
 
     def get_wallet_profile(self, profile_id: str = "default") -> dict[str, Any]:
         row = self.conn.execute(
-            "SELECT club_ids_json, preferred_city, updated_at FROM user_profiles WHERE profile_id = ?",
+            "SELECT club_ids_json, preferred_city, updated_at, settings_json FROM user_profiles WHERE profile_id = ?",
             (profile_id,),
         ).fetchone()
         if not row:
-            return {"profile_id": profile_id, "club_ids": [], "preferred_city": None, "updated_at": None}
+            return {"profile_id": profile_id, "club_ids": [], "preferred_city": None, "updated_at": None, "settings": dict(DEFAULT_WALLET_SETTINGS)}
         return {
             "profile_id": profile_id,
             "club_ids": json.loads(row["club_ids_json"]),
             "preferred_city": row["preferred_city"],
             "updated_at": row["updated_at"],
+            "settings": _merge_wallet_settings(row["settings_json"]),
         }
 
     def set_wallet_profile(
         self,
-        club_ids: list[str],
+        club_ids: list[str] | None,
         preferred_city: str | None = None,
         profile_id: str = "default",
+        settings: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        """club_ids=None keeps the saved clubs; settings is merged into the saved wallet settings."""
         now = utc_now_iso()
+        if club_ids is None:
+            club_ids = self.get_wallet_profile(profile_id)["club_ids"]
         cleaned = list(dict.fromkeys(c.strip().lower() for c in club_ids if c.strip()))
+        merged = dict(self.get_wallet_profile(profile_id).get("settings") or DEFAULT_WALLET_SETTINGS)
+        for k, v in (settings or {}).items():
+            if v is not None:
+                merged[k] = v
+        merged = _merge_wallet_settings(json.dumps(merged))
         self.conn.execute(
             """
             INSERT INTO user_profiles (profile_id, club_ids_json, preferred_city, updated_at)
@@ -696,6 +723,10 @@ class Repository:
                 updated_at=excluded.updated_at
             """,
             (profile_id, json.dumps(cleaned), preferred_city, now),
+        )
+        self.conn.commit()
+        self.conn.execute(
+            "UPDATE user_profiles SET settings_json = ? WHERE profile_id = ?", (json.dumps(merged), profile_id)
         )
         self.conn.commit()
         return self.get_wallet_profile(profile_id)

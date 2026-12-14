@@ -143,10 +143,16 @@ def create_mcp_server(runtime: ServiceRuntime) -> MCPServer:
         action: Literal["get", "set"] = "get",
         club_ids: list[str] | None = None,
         preferred_city: str | None = None,
+        mami_tier: Literal["regular", "plus"] | None = None,
+        mami_card: bool | None = None,
     ) -> dict[str, Any]:
-        """Get or save the household's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'cal', 'diners', 'isracard', 'mizrahi_tefahot', 'max', 'mami']). Searches are limited to wallet clubs unless include_other_clubs=True."""
+        """Get or save the household's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'cal', 'diners', 'isracard', 'mizrahi_tefahot', 'max', 'mami']). Searches are limited to wallet clubs unless include_other_clubs=True. Settings: mami_tier='regular' (default; Mami Plus-exclusive offers are hidden) or 'plus'; mami_card=true when the household holds the Mami credit card (Mami Money accrual is recommended)."""
         if action == "set":
-            return runtime.repo.set_wallet_profile(club_ids or [], preferred_city=preferred_city)
+            return runtime.repo.set_wallet_profile(
+                club_ids,
+                preferred_city=preferred_city,
+                settings={"mami_tier": mami_tier, "mami_card": mami_card},
+            )
         return runtime.repo.get_wallet_profile()
 
     @mcp.tool()

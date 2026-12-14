@@ -140,3 +140,7 @@ class DealResult(BaseModel):
     # Multi-brand instruments only: where the percent was read from + when (None -> hand-entered estimate)
     discount_source_url: str = ""
     discount_verified_at: str | None = None
+    # Mami: offer is exclusive to Mami Plus members ("בלעדי למאמי plus"); hidden when the wallet's mami_tier is regular
+    mami_plus_exclusive: bool = False
+    # Mami: Mami Money accrual earned by paying with the Mami Card
+    requires_mami_card: bool = False

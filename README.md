@@ -34,7 +34,7 @@ Priority authenticated clubs built in:
 - `htzone` (HTZone member prices)
 - `bituach_yashir` (Bituach Yashir — Moadon Yashir)
 - `mizrahi_tefahot` (Mizrahi Tefahot — HaKartis / Katom)
-- `mami` (Mami Club — Mami Plus / Mami Store)
+- `mami` (Mami Club — public brand + campaign pages incl. Mami Plus exclusives and Mami Money accrual; no login needed. ~750 offers, sync ≈ 1-2 min)
 - Plus `beyahad`, `hvr`, `ashmoret`, `kranot`, `extramembers`.
 
 ```bash

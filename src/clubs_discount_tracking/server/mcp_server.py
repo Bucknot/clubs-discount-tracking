@@ -144,7 +144,7 @@ def create_mcp_server(runtime: ServiceRuntime) -> MCPServer:
         club_ids: list[str] | None = None,
         preferred_city: str | None = None,
     ) -> dict[str, Any]:
-        """Get or save the household's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'cal', 'diners', 'isracard', 'mizrahi_tefahot', 'max']). Searches are limited to wallet clubs unless include_other_clubs=True."""
+        """Get or save the household's default wallet of club IDs (e.g. ['behatsdaa', 'htzone', 'bituach_yashir', 'cal', 'diners', 'isracard', 'mizrahi_tefahot', 'max', 'mami']). Searches are limited to wallet clubs unless include_other_clubs=True."""
         if action == "set":
             return runtime.repo.set_wallet_profile(club_ids or [], preferred_city=preferred_city)
         return runtime.repo.get_wallet_profile()

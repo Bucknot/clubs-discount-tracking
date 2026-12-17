@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>מועדוני הנחות — השוואת הטבות</title>
+  <script>
+    (function () {
+      function getCookie(name) {
+        var prefix = name + "=";
+        var parts = document.cookie ? document.cookie.split(";") : [];
+        for (var i = 0; i < parts.length; i++) {
+          var c = parts[i].trim();
+          if (c.indexOf(prefix) === 0) {
+            try { return decodeURIComponent(c.slice(prefix.length)); } catch (e) { return c.slice(prefix.length); }
+          }
+        }
+        return null;
+      }
+      function setCookie(name, val) {
+        document.cookie = name + "=" + encodeURIComponent(val) + "; path=/; max-age=31536000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+      }
+      function getLS(name) {
+        try { return localStorage.getItem(name); } catch (e) { return null; }
+      }
+      function setLS(name, val) {
+        try { localStorage.setItem(name, val); } catch (e) {}
+      }
+
+      var params = new URLSearchParams(location.search);
+      var qLang = params.get("lang");
+      var qTheme = params.get("theme");
+      var validLang = qLang === "he" || qLang === "en" ? qLang : null;
+      var validTheme = qTheme === "light" || qTheme === "dark" ? qTheme : null;
+
+      if (validLang) { setCookie("nanoclaw_lang", validLang); setLS("nanoclaw_lang", validLang); }
+      if (validTheme) { setCookie("nanoclaw_theme", validTheme); setLS("nanoclaw_theme", validTheme); }
+
+      if (params.has("lang") || params.has("theme")) {
+        params.delete("lang");
+        params.delete("theme");
+        var qs = params.toString();
+        var cleanUrl = location.pathname + (qs ? "?" + qs : "") + location.hash;
+        try { history.replaceState(null, "", cleanUrl); } catch (e) {}
+      }
+
+      var cLang = getCookie("nanoclaw_lang");
+      var lsLang = getLS("nanoclaw_lang");
+      var lang = validLang || (cLang === "he" || cLang === "en" ? cLang : null) || (lsLang === "he" || lsLang === "en" ? lsLang : null) || "he";
+
+      var cTheme = getCookie("nanoclaw_theme");
+      var lsTheme = getLS("nanoclaw_theme");
+      var theme = validTheme || (cTheme === "light" || cTheme === "dark" ? cTheme : null) || (lsTheme === "light" || lsTheme === "dark" ? lsTheme : null) || "dark";
+
+      var root = document.documentElement;
+      root.lang = lang;
+      root.dir = lang === "he" ? "rtl" : "ltr";
+      root.dataset.theme = theme;
+      window.__nanoclawInitialPrefs = { lang: lang, theme: theme };
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">%</div>
+        <div>
+          <h1 data-i18n="brand_title">מועדוני הנחות</h1>
+          <p class="subtitle" data-i18n="brand_subtitle">השוואת הנחות במועדוני צרכנות, כרטיסי אשראי ותווי קנייה בישראל</p>
+        </div>
+      </div>
+
+      <div class="topbar-side">
+        <div class="header-actions">
+          <a class="header-btn apps-link" id="appsMenuLink" href="/" data-i18n-aria="apps_aria">
+            <span class="apps-icon" aria-hidden="true">⊞</span>
+            <span data-i18n="apps_label">אפליקציות</span>
+          </a>
+          <button type="button" class="header-btn" id="langToggleBtn" aria-label="Switch language">English</button>
+          <button type="button" class="header-btn" id="themeToggleBtn" aria-label="החלפת ערכת נושא">☀️ בהיר</button>
+        </div>
+        <div class="header-stats" id="headerStats">
+          <span class="stat-pill" id="statOffers">טוען…</span>
+          <span class="stat-pill stat-wallet" id="statWallet">ארנק: —</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" data-i18n-aria="nav_aria" aria-label="ניווט ראשי">
+      <button class="tab active" data-tab="compare" role="tab" aria-selected="true">
+        <span class="tab-label" data-i18n="tab_compare">השוואת עסק</span>
+        <span class="tab-sub" data-i18n="tab_compare_sub">מצאו את ההנחה הטובה</span>
+      </button>
+      <button class="tab" data-tab="search" role="tab" aria-selected="false">
+        <span class="tab-label" data-i18n="tab_search">חיפוש הטבות</span>
+        <span class="tab-sub" data-i18n="tab_search_sub">חיפוש חופשי וקטגוריות</span>
+      </button>
+      <button class="tab" data-tab="city" role="tab" aria-selected="false">
+        <span class="tab-label" data-i18n="tab_city">לפי עיר</span>
+        <span class="tab-sub" data-i18n="tab_city_sub">סניפים והטבות בסביבה</span>
+      </button>
+      <button class="tab" data-tab="wallet" role="tab" aria-selected="false">
+        <span class="tab-label" data-i18n="tab_wallet">הארנק שלי</span>
+        <span class="tab-sub" data-i18n="tab_wallet_sub">ניהול המועדונים שלי</span>
+      </button>
+      <button class="tab" data-tab="sources" role="tab" aria-selected="false">
+        <span class="tab-label" data-i18n="tab_sources">מקורות וסנכרון</span>
+        <span class="tab-sub" data-i18n="tab_sources_sub">סטטוס ועדכון נתונים</span>
+        <span class="alert-dot hidden" id="sourcesAlertDot"></span>
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- COMPARE TAB -->
+      <section class="panel active" id="panel-compare">
+        <form class="search-card" id="compareForm">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="compareMerchant" data-i18n-html="compare_merchant_label">בית עסק או מותג <span class="muted">(עברית / English)</span></label>
+              <input
+                type="text"
+                id="compareMerchant"
+                name="merchant"
+                dir="auto"
+                data-i18n-placeholder="compare_merchant_ph"
+                placeholder="למשל: פוקס, Fox, זארה, שופרסל, ארומה…"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="field field-amount">
+              <label for="compareAmount" data-i18n="amount_label">סכום (₪)</label>
+              <input
+                type="number"
+                id="compareAmount"
+                name="amount"
+                dir="auto"
+                min="1"
+                step="1"
+                placeholder="300"
+              />
+            </div>
+            <div class="field field-submit">
+              <label class="label-spacer" aria-hidden="true">&nbsp;</label>
+              <button type="submit" class="btn btn-primary" id="compareSubmitBtn" data-i18n="compare_btn">השווה</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="chip-group" data-i18n-aria="quick_amounts_aria" aria-label="סכומים מהירים">
+              <span class="chip-label" data-i18n="amount_chip_label">סכום:</span>
+              <button type="button" class="chip amount-chip" data-amount="100" dir="ltr">₪100</button>
+              <button type="button" class="chip amount-chip" data-amount="200" dir="ltr">₪200</button>
+              <button type="button" class="chip amount-chip" data-amount="300" dir="ltr">₪300</button>
+              <button type="button" class="chip amount-chip" data-amount="500" dir="ltr">₪500</button>
+              <button type="button" class="chip amount-chip" data-amount="1000" dir="ltr">₪1,000</button>
+            </div>
+
+            <div class="segmented" role="group" data-i18n-aria="channel_aria" aria-label="ערוץ רכישה">
+              <button type="button" class="seg-btn active" data-channel="any" data-i18n="channel_any">הכול</button>
+              <button type="button" class="seg-btn" data-channel="in_store" data-i18n="channel_in_store">בסניף</button>
+              <button type="button" class="seg-btn" data-channel="online" data-i18n="channel_online">אונליין</button>
+            </div>
+
+            <label class="toggle-inline">
+              <input type="checkbox" id="compareIncludeOther" />
+              <span data-i18n="compare_include_other">כלול גם מועדונים שאינם בארנק שלי</span>
+            </label>
+          </div>
+
+          <div class="quick-merchants">
+            <span class="chip-label" data-i18n="popular_label">פופולרי:</span>
+            <button type="button" class="chip merchant-chip" data-merchant="Fox" dir="auto">Fox</button>
+            <button type="button" class="chip merchant-chip" data-merchant="Zara" dir="auto">Zara</button>
+            <button type="button" class="chip merchant-chip" data-merchant="Castro" dir="auto">Castro</button>
+            <button type="button" class="chip merchant-chip" data-merchant="סופר פארם" dir="auto">סופר פארם</button>
+            <button type="button" class="chip merchant-chip" data-merchant="שופרסל" dir="auto">שופרסל</button>
+            <button type="button" class="chip merchant-chip" data-merchant="ארומה" dir="auto">ארומה</button>
+            <button type="button" class="chip merchant-chip" data-merchant="מקדונלדס" dir="auto">מקדונלדס</button>
+            <button type="button" class="chip merchant-chip" data-merchant="Golf" dir="auto">Golf</button>
+            <button type="button" class="chip merchant-chip" data-merchant="ACE" dir="auto">ACE</button>
+            <button type="button" class="chip merchant-chip" data-merchant="רמי לוי" dir="auto">רמי לוי</button>
+          </div>
+        </form>
+
+        <div id="compareResults" class="results-area">
+          <div class="empty-state">
+            <div class="empty-icon">🏷️</div>
+            <h2 data-i18n="compare_empty_title">מצאו את ההנחה הטובה ביותר לפני התשלום</h2>
+            <p data-i18n="compare_empty_desc">הזינו שם של חנות, מסעדה או מותג בישראל כדי להשוות שוברים ישירים, הנחות כרטיסי אשראי ותווי קנייה רב-מותגיים בכל המועדונים שלכם.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEARCH TAB -->
+      <section class="panel" id="panel-search">
+        <form class="search-card" id="searchForm">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="searchQuery" data-i18n="search_query_label">חיפוש הטבות, מוצרים או קטגוריות</label>
+              <input
+                type="text"
+                id="searchQuery"
+                dir="auto"
+                data-i18n-placeholder="search_query_ph"
+                placeholder="למשל: קפה, קולנוע, ספא, סושי, מלון, coffee…"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="field field-sm">
+              <label for="searchCity" data-i18n="search_city_label">עיר (אופציונלי)</label>
+              <input type="text" id="searchCity" dir="auto" data-i18n-placeholder="search_city_ph" placeholder="למשל: תל אביב" />
+            </div>
+            <div class="field field-amount">
+              <label for="searchAmount" data-i18n="amount_label">סכום (₪)</label>
+              <input type="number" id="searchAmount" dir="auto" min="1" step="1" data-i18n-placeholder="optional_ph" placeholder="אופציונלי" />
+            </div>
+            <div class="field field-submit">
+              <label class="label-spacer" aria-hidden="true">&nbsp;</label>
+              <button type="submit" class="btn btn-primary" id="searchSubmitBtn" data-i18n="search_btn">חיפוש</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <label class="toggle-inline">
+              <input type="checkbox" id="searchIncludeGiftcards" checked />
+              <span data-i18n="search_include_giftcards">כלול תווי קנייה רב-מותגיים</span>
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="searchAllClubs" />
+              <span data-i18n="search_all_clubs">חפש בכל המועדונים (לא רק בארנק שלי)</span>
+            </label>
+          </div>
+        </form>
+
+        <div id="searchResults" class="results-area">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h2 data-i18n="search_empty_title">חיפוש סמנטי ומילות מפתח משולב</h2>
+            <p data-i18n="search_empty_desc">חפשו בעברית או באנגלית בין מעל 53,000 הטבות פעילות, שוברים ורשתות תווי קנייה.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CITY TAB -->
+      <section class="panel" id="panel-city">
+        <form class="search-card" id="cityForm">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="cityInput" data-i18n="city_input_label">עיר</label>
+              <input
+                type="text"
+                id="cityInput"
+                dir="auto"
+                data-i18n-placeholder="city_input_ph"
+                placeholder="למשל: תל אביב, חיפה, ירושלים…"
+                required
+              />
+            </div>
+            <div class="field field-sm">
+              <label for="cityCategory" data-i18n="city_cat_label">קטגוריה (אופציונלי)</label>
+              <input type="text" id="cityCategory" dir="auto" data-i18n-placeholder="city_cat_ph" placeholder="למשל: מסעדות, פנאי" />
+            </div>
+            <div class="field field-submit">
+              <label class="label-spacer" aria-hidden="true">&nbsp;</label>
+              <button type="submit" class="btn btn-primary" id="citySubmitBtn" data-i18n="city_btn">הצג הטבות</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="chip-group">
+              <span class="chip-label" data-i18n="cities_label">ערים:</span>
+              <button type="button" class="chip city-chip" data-city="גבעתיים">גבעתיים</button>
+              <button type="button" class="chip city-chip" data-city="תל אביב">תל אביב</button>
+              <button type="button" class="chip city-chip" data-city="רמת גן">רמת גן</button>
+              <button type="button" class="chip city-chip" data-city="הרצליה">הרצליה</button>
+              <button type="button" class="chip city-chip" data-city="ירושלים">ירושלים</button>
+              <button type="button" class="chip city-chip" data-city="חיפה">חיפה</button>
+              <button type="button" class="chip city-chip" data-city="ראשון לציון">ראשון לציון</button>
+              <button type="button" class="chip city-chip" data-city="פתח תקווה">פתח תקווה</button>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="cityAllClubs" />
+              <span data-i18n="city_all_clubs">כלול את כל המועדונים</span>
+            </label>
+          </div>
+        </form>
+
+        <div id="cityResults" class="results-area">
+          <div class="empty-state">
+            <div class="empty-icon">📍</div>
+            <h2 data-i18n="city_empty_title">הטבות מקומיות וסניפי מסעדות</h2>
+            <p data-i18n="city_empty_desc">בחרו עיר כדי לראות הטבות ושוברים התקפים בסניפים קרובים אליכם.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WALLET TAB -->
+      <section class="panel" id="panel-wallet">
+        <div class="search-card wallet-controls">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="walletFilter" data-i18n="wallet_filter_label">סינון מועדונים</label>
+              <input type="text" id="walletFilter" dir="auto" data-i18n-placeholder="wallet_filter_ph" placeholder="סינון לפי שם מועדון בעברית או באנגלית…" />
+            </div>
+            <div class="field field-sm">
+              <label for="walletCity" data-i18n="wallet_city_label">עיר מועדפת</label>
+              <input type="text" id="walletCity" dir="auto" data-i18n-placeholder="wallet_city_ph" placeholder="למשל: תל אביב" />
+            </div>
+          </div>
+          <div class="controls-row">
+            <div class="segmented" id="walletCategoryFilter">
+              <button type="button" class="seg-btn active" data-filter="all" data-i18n="wallet_cat_all">הכול</button>
+              <button type="button" class="seg-btn" data-filter="selected" data-i18n="wallet_cat_selected">בארנק שלי</button>
+              <button type="button" class="seg-btn" data-filter="active" data-i18n="wallet_cat_active">עם הטבות</button>
+              <button type="button" class="seg-btn" data-filter="credit_card" data-i18n="wallet_cat_credit_card">כרטיסי אשראי</button>
+              <button type="button" class="seg-btn" data-filter="consumer_club" data-i18n="wallet_cat_consumer_club">מועדונים</button>
+              <button type="button" class="seg-btn" data-filter="union" data-i18n="wallet_cat_union">ארגונים</button>
+            </div>
+            <div class="wallet-summary-text" id="walletCountText">לא נבחרו מועדונים</div>
+          </div>
+        </div>
+
+        <div id="walletGrid" class="clubs-grid"></div>
+
+        <div class="save-bar hidden" id="walletSaveBar">
+          <span data-i18n="wallet_unsaved">יש לך שינויים שלא נשמרו בארנק</span>
+          <div class="save-bar-actions">
+            <button type="button" class="btn btn-ghost" id="walletResetBtn" data-i18n="wallet_discard">ביטול</button>
+            <button type="button" class="btn btn-primary" id="walletSaveBtn" data-i18n="wallet_save">שמור ארנק</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOURCES TAB -->
+      <section class="panel" id="panel-sources">
+        <div class="sources-header">
+          <div>
+            <h2 data-i18n="sources_title">תקינות סנכרון ומקורות נתונים</h2>
+            <p class="muted" data-i18n="sources_subtitle">מחברים ליליים וחוקים מנוהלים המפעילים את fid-mcp</p>
+          </div>
+          <div class="sources-actions">
+            <button type="button" class="btn btn-ghost" id="refreshSourcesBtn" data-i18n="sources_refresh">רענן</button>
+            <button type="button" class="btn btn-primary" id="syncAllBtn" data-i18n="sources_sync_all">סנכרן את כל המקורות</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="sourcesKpis"></div>
+        <div id="sourcesAlerts"></div>
+        <div id="sourcesTableWrap" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DEAL DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle" dir="auto">פרטי ההטבה</h2>
+        </div>
+        <button type="button" class="icon-btn" id="modalCloseBtn" data-i18n-aria="modal_close" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

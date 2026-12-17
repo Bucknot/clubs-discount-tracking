@@ -99,3 +99,13 @@ With `cdt-serve.socket` enabled, `systemd` listens on `127.0.0.1:8765` with **0 
 - **Rotating logs:** Automatically written to `~/.local/share/clubs-discount-tracking/logs/clubs-discount-tracking.log` (5 MB x 3 backups) + `stderr` (never `stdout`, keeping `stdio` MCP clean).
 - **JSON logging:** Set `CDT_LOG_FORMAT=json` and `CDT_LOG_LEVEL=DEBUG` in `~/.config/clubs-discount-tracking/env` for structured production logs.
 - **Query tracing:** Pass `debug=true` to `compare_merchant` / `GET /v1/compare` to inspect normalized query, entity resolution candidates & confidence, fallback usage, and millisecond timings.
+
+## Web UI (`webapp/`)
+
+A lightweight bilingual (Hebrew/English) FastAPI web interface is included under [`webapp/`](webapp/) for browsing deals, comparing merchants across clubs & multi-brand gift cards, managing your wallet, and inspecting sync health.
+
+```bash
+cd webapp
+uv sync --python 3.12
+CDT_UPSTREAM_URL="http://127.0.0.1:8765" uv run uvicorn app:app --host 127.0.0.1 --port 8039
+```

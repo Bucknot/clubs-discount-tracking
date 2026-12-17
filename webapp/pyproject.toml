@@ -1,0 +1,10 @@
+[project]
+name = "clubs-discounts-web"
+version = "0.1.0"
+description = "User-friendly web interface for the self-hosted Israeli Clubs & Discounts (fid-mcp) service"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+]
